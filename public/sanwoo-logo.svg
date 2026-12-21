@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 690 170">
+  <title>Sanwoo — Invoices that get paid</title>
+  <g transform="translate(0 18)">
+    <path fill="#08794f" d="M108 12c-16 4-32 7-49 13-22 8-36 19-41 33-5 14 2 27 16 31 16 4 34-4 48-18 14-14 21-33 26-59Z"/>
+    <path fill="#28a96c" d="M20 116c16-4 32-7 49-13 22-8 36-19 41-33 5-14-2-27-16-31-16-4-34 4-48 18-14 14-21 33-26 59Z"/>
+    <path fill="none" stroke="#fffdf6" stroke-linecap="round" stroke-linejoin="round" stroke-width="14" d="m43 63 21 18 34-35"/>
+    <path fill="none" stroke="#f2b84b" stroke-linecap="round" stroke-linejoin="round" stroke-width="9" d="m43 63 21 18 34-35"/>
+  </g>
+  <text x="145" y="103" fill="#123c35" font-family="DM Sans, Arial, sans-serif" font-size="82" font-weight="700" letter-spacing="-5">sanwoo</text>
+  <text x="151" y="145" fill="#23493d" font-family="DM Sans, Arial, sans-serif" font-size="25" letter-spacing=".2">Invoices that</text>
+  <text x="316" y="145" fill="#123c35" font-family="DM Sans, Arial, sans-serif" font-size="25" font-weight="700">get paid.</text>
+  <path d="M316 154c44-12 94-12 137-3" fill="none" stroke="#f2b84b" stroke-linecap="round" stroke-width="4"/>
+</svg>

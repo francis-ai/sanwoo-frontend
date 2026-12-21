@@ -1,0 +1,148 @@
+.receipt-page {
+  min-height: 100vh;
+  padding: 38px 20px;
+  display: grid;
+  place-items: center;
+  color: #233f35;
+  background:
+    radial-gradient(ellipse at 50% 12%, rgba(213, 232, 213, .6), transparent 44%),
+    #f5f7f2;
+}
+
+.receipt-shell {
+  width: min(100%, 470px);
+}
+
+.receipt-brand {
+  width: fit-content;
+  margin: 0 auto 22px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #17794a;
+  font-size: 19px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.receipt-card {
+  padding: 29px;
+  border: 1px solid #e0e8df;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 22px 65px rgba(29, 59, 39, .09);
+  text-align: center;
+}
+
+.receipt-sample-tag {
+  width: fit-content;
+  margin: 0 auto 23px;
+  padding: 6px 10px;
+  border: 1px solid #eedeb7;
+  border-radius: 20px;
+  color: #745a22;
+  background: #fff9e9;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.receipt-success-mark {
+  width: 43px;
+  height: 43px;
+  margin: 0 auto 11px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: #2f7657;
+  font-size: 22px;
+}
+
+.receipt-status {
+  margin: 0;
+  color: #52665a;
+  font-size: 12px;
+}
+
+.receipt-card h1 {
+  margin: 7px 0 0;
+  color: #173c34;
+  font-size: clamp(30px, 8vw, 38px);
+  letter-spacing: -1.2px;
+}
+
+.receipt-note {
+  margin: 8px 0 24px;
+  color: #78867d;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.receipt-details {
+  margin: 0;
+  padding: 7px 0;
+  border-top: 1px solid #e9eee8;
+  text-align: left;
+}
+
+.receipt-details > div {
+  min-height: 42px;
+  border-bottom: 1px solid #eef1ed;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.receipt-details dt,
+.receipt-details dd {
+  margin: 0;
+  font-size: 11px;
+}
+
+.receipt-details dt {
+  color: #77847a;
+}
+
+.receipt-details dd {
+  color: #263c31;
+  font-weight: 600;
+  text-align: right;
+}
+
+.receipt-back-link {
+  margin-top: 16px;
+  display: inline-block;
+  color: #17794a;
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.receipt-back-link:hover {
+  text-decoration: underline;
+}
+
+.receipt-card--missing h1 {
+  font-size: 25px;
+}
+
+.receipt-card--missing > p {
+  margin: 9px 0 19px;
+  color: #77847a;
+  font-size: 12px;
+}
+
+.receipt-card--missing .app-button {
+  text-decoration: none;
+}
+
+@media (max-width: 430px) {
+  .receipt-card {
+    padding: 23px 18px;
+  }
+
+  .receipt-details > div {
+    gap: 8px;
+  }
+}
