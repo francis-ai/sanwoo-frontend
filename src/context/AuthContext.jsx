@@ -3,7 +3,8 @@ import { ApiError, isApiConfigured } from "../api/client.js";
 import { authApi } from "../api/authApi.js";
 import { AuthContext } from "./authContext.js";
 
-const demoModeEnabled = import.meta.env.DEV && import.meta.env.VITE_DEMO_MODE !== "false";
+const demoModeEnabled = import.meta.env.VITE_DEMO_MODE === "true"
+  || (import.meta.env.DEV && import.meta.env.VITE_DEMO_MODE !== "false");
 const seededDemoAccounts = [
   {
     email: import.meta.env.VITE_DEMO_ADMIN_EMAIL?.trim().toLowerCase(),
@@ -80,7 +81,7 @@ export function AuthProvider({ children }) {
     }
 
     if (!demoModeEnabled) {
-      throw new Error("Local demo sign-in is disabled. Connect the API or enable VITE_DEMO_MODE for development.");
+      throw new Error("Demo sign-in is disabled. Connect the API or explicitly enable VITE_DEMO_MODE for this preview.");
     }
 
     const email = credentials.email.trim().toLowerCase();
@@ -113,7 +114,7 @@ export function AuthProvider({ children }) {
     }
 
     if (!demoModeEnabled) {
-      throw new Error("Sign-up is unavailable until the API is connected or local demo mode is enabled.");
+      throw new Error("Sign-up is unavailable until the API is connected or VITE_DEMO_MODE is enabled.");
     }
 
     const email = details.email.trim().toLowerCase();

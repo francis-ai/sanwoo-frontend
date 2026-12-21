@@ -13,7 +13,7 @@ Copy `.env.example` to `.env` before starting Vite to load the local demo role c
 
 The landing page is `/`. Business owners sign in at `/login` and land on `/dashboard` when using local demo data or `/app/dashboard` with the API. Platform admins land on the separate `/admin/dashboard`. Public business sign-up is at `/signup`; it always creates a business-owner role. Admin access is provisioned separately. Local accounts and workspace data are held in memory and reset on refresh. The example receipt is available at `/receipt/INV-1047`.
 
-The local demo accepts only the email/password pairs configured with `VITE_DEMO_ADMIN_*` and `VITE_DEMO_BUSINESS_*`. Demo values are for visual testing only and must never be used in a deployed environment. When `VITE_API_BASE_URL` is set, sign-in and sign-up use the backend instead.
+The local demo accepts only the email/password pairs configured with `VITE_DEMO_ADMIN_*` and `VITE_DEMO_BUSINESS_*`. To test sign-in on Vercel, set `VITE_DEMO_MODE=true` and the role credentials as **Preview-only** environment variables, then redeploy. Leave `VITE_API_BASE_URL` unset to use demo authentication; when it is set, sign-in and sign-up use the backend instead. Vite embeds `VITE_` values in public browser code, so these demo credentials are inspectable—never use real credentials, production data, or enable demo mode in the Production environment.
 
 The landing page uses GSAP for its entrance and scroll animations, with motion disabled when the operating system requests reduced motion.
 

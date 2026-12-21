@@ -52,7 +52,7 @@ export default function SignupPage() {
         <p className="page-intro__copy">Create an account to start sending invoices and tracking payments.</p>
         {!apiConfigured && (
           <div className="api-config-notice signup-notice" role="status">
-            <strong>{demoModeEnabled ? "Development sign-up" : "Connect to continue"}</strong>
+            <strong>{demoModeEnabled ? (import.meta.env.DEV ? "Development sign-up" : "Preview demo sign-up") : "Connect to continue"}</strong>
             <p>{demoModeEnabled ? "This creates a temporary local business account for testing. Your details are not sent or saved to a server." : "Account creation will be available when the Sanwoo API is connected."}</p>
           </div>
         )}
