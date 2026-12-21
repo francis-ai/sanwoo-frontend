@@ -7,6 +7,8 @@ npm install
 npm run dev
 ```
 
+For Vercel, use this frontend directory as the project root and set the build command to `npm run build` with output directory `dist`. `vercel.json` rewrites direct route requests such as `/login` and `/admin/dashboard` to the SPA entry point.
+
 Copy `.env.example` to `.env` before starting Vite to load the local demo role credentials. These are public, development-only values, not production secrets.
 
 The landing page is `/`. Business owners sign in at `/login` and land on `/dashboard` when using local demo data or `/app/dashboard` with the API. Platform admins land on the separate `/admin/dashboard`. Public business sign-up is at `/signup`; it always creates a business-owner role. Admin access is provisioned separately. Local accounts and workspace data are held in memory and reset on refresh. The example receipt is available at `/receipt/INV-1047`.
