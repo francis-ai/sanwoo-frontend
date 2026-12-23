@@ -7,7 +7,7 @@ npm install
 npm run dev
 ```
 
-For Vercel, use this frontend directory as the project root and set the build command to `npm run build` with output directory `dist`. `vercel.json` rewrites direct route requests such as `/login` and `/admin/dashboard` to the SPA entry point.
+For Vercel, use this frontend directory as the project root and set the build command to `npm run build` with output directory `dist`. `vercel.json` rewrites direct route requests such as `/login` and `/admin/dashboard` to the SPA entry point. Web Analytics is mounted in the app; enable it for this project from the Vercel dashboard to collect visits.
 
 Copy `.env.example` to `.env` before starting Vite to load the local demo role credentials. These are public, development-only values, not production secrets.
 
