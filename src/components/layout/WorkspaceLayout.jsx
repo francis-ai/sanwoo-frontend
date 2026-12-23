@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/useAuth.js";
 import { useWorkspaceData } from "../../context/useWorkspaceData.js";
@@ -38,12 +38,14 @@ export default function WorkspaceLayout({ localData = false }) {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const { message, loading, error, refresh, notify } = useWorkspaceData();
+  const [moreOpenForPath, setMoreOpenForPath] = useState(null);
   const basePath = localData ? "" : "/app";
   const currentPage = getCurrentPage(pathname, basePath);
   const pageTitle = currentPage === "new" ? "Create invoice" : pageTitles[currentPage] || "Dashboard";
   const businessName = localData ? user?.businessName || "Amaka Beauty Studio" : user?.businessName || "Business workspace";
   const userName = localData ? user?.name || "Teni" : user?.name || "Account";
-  const visibleNavigation = localData ? navigation : navigation.filter((item) => ["dashboard", "invoices", "customers"].includes(item.id));
+  const visibleNavigation = navigation;
+  const mobileMoreNavigation = visibleNavigation.filter((item) => ["settings", "notifications", "support"].includes(item.id));
 
   useEffect(() => {
     document.title = `${pageTitle} — Sanwoo`;
@@ -104,7 +106,24 @@ export default function WorkspaceLayout({ localData = false }) {
           const to = `${basePath}/${item.id}`;
           return <NavLink end className={`mobile-nav-link ${currentPage === item.id ? "is-active" : ""}`} key={item.id} to={to}><AppIcon name={item.icon} size={19} /><span>{item.id === "dashboard" ? "Home" : item.label}</span></NavLink>;
         })}
-        {localData && <NavLink className={`mobile-nav-link ${["profile", "settings"].includes(currentPage) ? "is-active" : ""}`} to={`${basePath}/profile`}><AppIcon name="building" size={19} /><span>Profile</span></NavLink>}
+        <NavLink className={`mobile-nav-link ${currentPage === "profile" ? "is-active" : ""}`} to={`${basePath}/profile`}><AppIcon name="building" size={19} /><span>Profile</span></NavLink>
+        <div className="mobile-more">
+          {moreOpenForPath === pathname && <button className="mobile-more__backdrop" type="button" aria-label="Close more navigation" onClick={() => setMoreOpenForPath(null)} />}
+          {moreOpenForPath === pathname && (
+            <nav className="mobile-more__menu" id="mobile-more-menu" aria-label="More navigation">
+              {mobileMoreNavigation.map((item) => (
+                <NavLink className={`mobile-more__link ${currentPage === item.id ? "is-active" : ""}`} key={item.id} to={`${basePath}/${item.id}`} onClick={() => setMoreOpenForPath(null)}>
+                  <AppIcon name={item.icon} size={17} />
+                  <span>{item.label}</span>
+                  {item.id === "notifications" && <span className="mobile-more__unread">2</span>}
+                </NavLink>
+              ))}
+            </nav>
+          )}
+          <button type="button" className={`mobile-nav-link mobile-more__trigger ${["settings", "notifications", "support"].includes(currentPage) ? "is-active" : ""}`} aria-expanded={moreOpenForPath === pathname} aria-controls="mobile-more-menu" aria-haspopup="true" onClick={() => setMoreOpenForPath(moreOpenForPath === pathname ? null : pathname)}>
+            <AppIcon name="more" size={19} /><span>More</span>
+          </button>
+        </div>
       </nav>
 
       {message && <div className="app-toast" role="status">{message}</div>}
