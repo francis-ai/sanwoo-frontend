@@ -16,6 +16,12 @@ export const authApi = {
       body: JSON.stringify(details),
     }), "sign-up");
   },
+  async updateProfile(details) {
+    return unwrapResource(await apiRequest("/auth/profile", {
+      method: "PATCH",
+      body: JSON.stringify(details),
+    }), "profile");
+  },
   async logout() {
     await apiRequest("/auth/logout", { method: "POST" });
   },

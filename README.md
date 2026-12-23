@@ -39,12 +39,13 @@ The landing page uses GSAP for its entrance and scroll animations, with motion d
 
 Set `VITE_API_BASE_URL` in a local `.env` file. The protected `/app/*` business routes and `/admin/dashboard` require cookie-based authentication. The frontend expects these JSON endpoints:
 
-- `GET /auth/me`, `POST /auth/login`, `POST /auth/register`, `POST /auth/logout`
+- `GET /auth/me`, `POST /auth/login`, `POST /auth/register`, `PATCH /auth/profile`, `POST /auth/logout`
+- `GET /business/settings`, `PATCH /business/settings`
 - `GET /invoices`, `POST /invoices`
 - `GET /customers`, `POST /customers`
 - `GET /dashboard/summary`
 
-List endpoints may return an array directly or `{ "data": [] }`. Resource endpoints may return an object directly or `{ "data": {} }`. Invoices must include non-empty `id`, `customer`, `email`, `item`, and `status` fields plus a numeric `amount`; `status` must be `Pending`, `Paid`, or `Overdue`. Customers must include `name`, `email`, and numeric `owing`. The dashboard summary must include numeric `availableBalance`, `pendingSettlement`, `collected`, `paidInvoiceCount`, `customerCount`, and `monthlyChange` fields.
+List endpoints may return an array directly or `{ "data": [] }`. Resource endpoints may return an object directly or `{ "data": {} }`. Invoices must include non-empty `id`, `customer`, `email`, `item`, and `status` fields plus a numeric `amount`; `status` must be `Pending`, `Paid`, or `Overdue`. New invoice requests include `items: [{ description, quantity, unitPrice, total }]`, with `amount` as the sum of line totals, `paymentLinkExpiryHours` from business settings, and `item` retained as a comma-separated compatibility summary. Existing invoices without `items` continue to display as a single line item. `PATCH /auth/profile` accepts editable `name`, `email`, `businessName`, `businessEmail`, `phone`, and `address`, plus an optional new `password`; it returns the updated account resource including `role`. Business settings use `{ logoDataUrl, brandColor, currency, defaultDueDays, paymentLinkExpiryHours }`, where currency is currently `NGN`, default due days are `7`, `14`, or `30`, and payment link expiry is `1`, `2`, `4`, or `24` hours. `PATCH /business/settings` accepts and returns this settings resource. Customers must include `name`, `email`, and numeric `owing`. The dashboard summary must include numeric `availableBalance`, `pendingSettlement`, `collected`, `paidInvoiceCount`, `customerCount`, and `monthlyChange` fields.
 
 Requests include credentials for an HTTP-only session cookie; the frontend does not persist authentication tokens in local storage. The local frontend workspace does not make API requests.
 

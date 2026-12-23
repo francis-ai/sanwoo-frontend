@@ -15,7 +15,8 @@ export default function InvoicesPage() {
   const [statusFilter, setStatusFilter] = useState("All");
   const visibleInvoices = useMemo(() => invoices.filter((invoice) => {
     const matchesStatus = statusFilter === "All" || invoice.status === statusFilter;
-    const matchesSearch = `${invoice.id} ${invoice.customer} ${invoice.item}`.toLowerCase().includes(search.toLowerCase());
+    const itemDescriptions = invoice.items?.map((item) => item.description).join(" ") || "";
+    const matchesSearch = `${invoice.id} ${invoice.customer} ${invoice.item} ${itemDescriptions}`.toLowerCase().includes(search.toLowerCase());
     return matchesStatus && matchesSearch;
   }), [invoices, search, statusFilter]);
 

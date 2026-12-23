@@ -10,6 +10,7 @@ const seededDemoAccounts = [
     email: import.meta.env.VITE_DEMO_ADMIN_EMAIL?.trim().toLowerCase(),
     password: import.meta.env.VITE_DEMO_ADMIN_PASSWORD,
     user: {
+      email: import.meta.env.VITE_DEMO_ADMIN_EMAIL?.trim().toLowerCase(),
       name: import.meta.env.VITE_DEMO_ADMIN_NAME || "Sanwoo Admin",
       businessName: "Sanwoo Platform",
       role: "admin",
@@ -19,6 +20,7 @@ const seededDemoAccounts = [
     email: import.meta.env.VITE_DEMO_BUSINESS_EMAIL?.trim().toLowerCase(),
     password: import.meta.env.VITE_DEMO_BUSINESS_PASSWORD,
     user: {
+      email: import.meta.env.VITE_DEMO_BUSINESS_EMAIL?.trim().toLowerCase(),
       name: import.meta.env.VITE_DEMO_BUSINESS_OWNER || "Demo Business Owner",
       businessName: import.meta.env.VITE_DEMO_BUSINESS_NAME || "Amaka Beauty Studio",
       role: "business_owner",
@@ -40,7 +42,7 @@ export function AuthProvider({ children }) {
   const [error, setError] = useState(null);
   const [retryCount, setRetryCount] = useState(0);
   const [isDemoSession, setIsDemoSession] = useState(false);
-  const [registeredDemoAccounts, setRegisteredDemoAccounts] = useState([]);
+  const [demoAccounts, setDemoAccounts] = useState(seededDemoAccounts);
 
   useEffect(() => {
     if (!isApiConfigured) return undefined;
@@ -85,7 +87,7 @@ export function AuthProvider({ children }) {
     }
 
     const email = credentials.email.trim().toLowerCase();
-    const account = [...seededDemoAccounts, ...registeredDemoAccounts].find(
+    const account = demoAccounts.find(
       (candidate) => candidate.email === email && candidate.password === credentials.password,
     );
     if (!account) {
@@ -98,7 +100,7 @@ export function AuthProvider({ children }) {
     setStatus("authenticated");
     setError(null);
     return currentUser;
-  }, [registeredDemoAccounts]);
+  }, [demoAccounts]);
 
   const signUp = useCallback(async (details) => {
     if (isApiConfigured) {
@@ -118,7 +120,7 @@ export function AuthProvider({ children }) {
     }
 
     const email = details.email.trim().toLowerCase();
-    const emailInUse = [...seededDemoAccounts, ...registeredDemoAccounts].some((account) => account.email === email);
+    const emailInUse = demoAccounts.some((account) => account.email === email);
     if (emailInUse) throw new Error("An account with this email already exists.");
 
     const createdUser = {
@@ -127,13 +129,45 @@ export function AuthProvider({ children }) {
       email,
       role: "business_owner",
     };
-    setRegisteredDemoAccounts((accounts) => [...accounts, { email, password: details.password, user: createdUser }]);
+    setDemoAccounts((accounts) => [...accounts, { email, password: details.password, user: createdUser }]);
     setUser(createdUser);
     setIsDemoSession(true);
     setStatus("authenticated");
     setError(null);
     return createdUser;
-  }, [registeredDemoAccounts]);
+  }, [demoAccounts]);
+
+  const updateProfile = useCallback(async (details) => {
+    let updatedUser;
+    if (isApiConfigured) {
+      updatedUser = requireSupportedRole(await authApi.updateProfile(details));
+    } else {
+      if (!user) throw new Error("Sign in again before updating your profile.");
+      const email = details.email?.trim().toLowerCase() || user.email;
+      if (demoAccounts.some((account) => account.email === email && account.email !== user.email)) {
+        throw new Error("An account with this email already exists.");
+      }
+      updatedUser = {
+        ...user,
+        ...details,
+        email,
+      };
+      setDemoAccounts((accounts) => accounts.map((account) => (
+        account.email === user.email
+          ? {
+            ...account,
+            email: updatedUser.email,
+            password: details.password || account.password,
+            user: updatedUser,
+          }
+          : account
+      )));
+    }
+
+    setUser(updatedUser);
+    setError(null);
+    return updatedUser;
+  }, [demoAccounts, user]);
 
   const logout = useCallback(async () => {
     if (isApiConfigured && !isDemoSession) await authApi.logout();
@@ -154,12 +188,13 @@ export function AuthProvider({ children }) {
     error,
     login,
     signUp,
+    updateProfile,
     logout,
     retry,
     apiConfigured: isApiConfigured,
     demoModeEnabled,
     isDemoSession,
-  }), [user, status, error, login, signUp, logout, retry, isDemoSession]);
+  }), [user, status, error, login, signUp, updateProfile, logout, retry, isDemoSession]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

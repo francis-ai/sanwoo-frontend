@@ -16,6 +16,11 @@ export default function InvoiceDetailPage() {
   const { invoices, notify } = useWorkspaceData();
   const [copyError, setCopyError] = useState("");
   const invoice = invoices.find((item) => item.id === invoiceId);
+  const invoiceItems = invoice?.items?.length
+    ? invoice.items
+    : invoice
+      ? [{ description: invoice.item, quantity: 1, unitPrice: invoice.amount, total: invoice.amount }]
+      : [];
 
   async function copyLink() {
     setCopyError("");
@@ -42,7 +47,12 @@ export default function InvoiceDetailPage() {
             <div className="invoice-summary__total"><strong>{formatNaira(invoice.amount)}</strong><small>Due {invoice.due || invoice.dueDate || "Not set"}</small></div>
           </Panel>
           <Panel title="Items" className="invoice-items-panel">
-            <div className="invoice-item-line"><span><strong>{invoice.item}</strong><small>Qty 1</small></span><strong>{formatNaira(invoice.amount)}</strong></div>
+            {invoiceItems.map((item, index) => (
+              <div className="invoice-item-line" key={`${item.description}-${index}`}>
+                <span><strong>{item.description}</strong><small>Qty {item.quantity} × {formatNaira(item.unitPrice)}</small></span>
+                <strong>{formatNaira(item.total)}</strong>
+              </div>
+            ))}
             <div className="invoice-total-line"><strong>Total due</strong><strong>{formatNaira(invoice.amount)}</strong></div>
           </Panel>
           <div className="detail-actions">
@@ -56,7 +66,7 @@ export default function InvoiceDetailPage() {
             <button type="button" className="copy-link" onClick={copyLink} disabled={!invoice.paymentLink}><span>{invoice.paymentLink || "Payment link not available"}</span><AppIcon name="copy" size={16} /></button>
             {copyError && <p className="form-error" role="alert">{copyError}</p>}
             <div className="payment-link-actions"><button type="button" onClick={() => notify("WhatsApp sharing isn’t connected yet.")}>WhatsApp</button><button type="button" onClick={() => notify("Email sharing isn’t connected yet.")}>Email</button></div>
-            <div className="link-expiry"><span className="expiry-dot" /> {localData ? "This link is not live and won’t accept payments." : "Payment link status is supplied by the API."}</div>
+            <div className="link-expiry"><span className="expiry-dot" /> {localData ? `This sample link is not live. Configured expiry: ${invoice.paymentLinkExpiryHours || 2} hours.` : "Payment link status is supplied by the API."}</div>
           </Panel>
           <Panel title="Timeline" className="timeline-panel">
             <TimelineRow title="Created" detail={`${invoice.date || "Today"} · 10:20 AM`} />

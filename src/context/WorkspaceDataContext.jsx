@@ -2,8 +2,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { customerApi } from "../api/customerApi.js";
 import { dashboardApi } from "../api/dashboardApi.js";
 import { invoiceApi } from "../api/invoiceApi.js";
+import { businessSettingsApi } from "../api/businessSettingsApi.js";
 import { demoCustomers, demoInvoices, demoSummary } from "../data/demoData.js";
 import { WorkspaceDataContext } from "./workspaceDataContext.js";
+
+const defaultBusinessSettings = {
+  logoDataUrl: null,
+  brandColor: "#123C35",
+  currency: "NGN",
+  defaultDueDays: 7,
+  paymentLinkExpiryHours: 2,
+};
 
 function initialsFor(name) {
   return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
@@ -13,6 +22,7 @@ export function WorkspaceDataProvider({ mode, children }) {
   const [invoices, setInvoices] = useState(mode === "local" ? demoInvoices : []);
   const [customers, setCustomers] = useState(mode === "local" ? demoCustomers : []);
   const [summary, setSummary] = useState(mode === "local" ? demoSummary : null);
+  const [businessSettings, setBusinessSettings] = useState(defaultBusinessSettings);
   const [loading, setLoading] = useState(mode === "api");
   const [error, setError] = useState(null);
   const [message, setMessage] = useState("");
@@ -23,12 +33,13 @@ export function WorkspaceDataProvider({ mode, children }) {
     if (mode === "local") return undefined;
     let active = true;
 
-    Promise.all([invoiceApi.list(), customerApi.list(), dashboardApi.summary()])
-      .then(([nextInvoices, nextCustomers, nextSummary]) => {
+    Promise.all([invoiceApi.list(), customerApi.list(), dashboardApi.summary(), businessSettingsApi.get()])
+      .then(([nextInvoices, nextCustomers, nextSummary, nextSettings]) => {
         if (!active) return;
         setInvoices(nextInvoices);
         setCustomers(nextCustomers);
         setSummary(nextSummary);
+        setBusinessSettings(nextSettings);
       })
       .catch((requestError) => {
         if (active) setError(requestError);
@@ -73,6 +84,15 @@ export function WorkspaceDataProvider({ mode, children }) {
     return invoice;
   }, [invoices.length, mode, notify]);
 
+  const updateBusinessSettings = useCallback(async (settings) => {
+    const updatedSettings = mode === "local"
+      ? settings
+      : await businessSettingsApi.update(settings);
+    setBusinessSettings(updatedSettings);
+    notify("Business settings saved.");
+    return updatedSettings;
+  }, [mode, notify]);
+
   const createCustomer = useCallback(async (payload) => {
     if (mode === "local") {
       const customer = { ...payload, initials: initialsFor(payload.name), owing: 0, activity: "Today" };
@@ -98,14 +118,16 @@ export function WorkspaceDataProvider({ mode, children }) {
     invoices,
     customers,
     summary,
+    businessSettings,
     loading,
     error,
     message,
     notify,
     createInvoice,
     createCustomer,
+    updateBusinessSettings,
     refresh,
-  }), [mode, invoices, customers, summary, loading, error, message, notify, createInvoice, createCustomer, refresh]);
+  }), [mode, invoices, customers, summary, businessSettings, loading, error, message, notify, createInvoice, createCustomer, updateBusinessSettings, refresh]);
 
   return <WorkspaceDataContext.Provider value={value}>{children}</WorkspaceDataContext.Provider>;
 }

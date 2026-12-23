@@ -8,7 +8,19 @@ function validateInvoice(invoice) {
   if (!["Pending", "Paid", "Overdue"].includes(invoice.status)) {
     throw new ApiError(`Unsupported invoice status: ${invoice.status}.`);
   }
-  return { ...invoice, amount: Number(invoice.amount) };
+  if (invoice.items !== undefined && !Array.isArray(invoice.items)) {
+    throw new ApiError("Invoice items must be a list.");
+  }
+  const items = invoice.items?.map((item) => {
+    const quantity = Number(item.quantity);
+    const unitPrice = Number(item.unitPrice);
+    const total = Number(item.total ?? quantity * unitPrice);
+    if (typeof item.description !== "string" || !item.description.trim() || !Number.isFinite(quantity) || quantity < 1 || !Number.isFinite(unitPrice) || unitPrice < 0 || !Number.isFinite(total)) {
+      throw new ApiError("An invoice item response is missing required fields.");
+    }
+    return { ...item, quantity, unitPrice, total };
+  });
+  return { ...invoice, amount: Number(invoice.amount), ...(items ? { items } : {}) };
 }
 
 export const invoiceApi = {
