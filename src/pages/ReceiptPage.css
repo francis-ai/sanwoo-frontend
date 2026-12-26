@@ -18,11 +18,13 @@
   margin: 0 auto 22px;
   display: flex;
   align-items: center;
-  gap: 9px;
-  color: #17794a;
-  font-size: 19px;
-  font-weight: 700;
   text-decoration: none;
+}
+
+.receipt-brand__logo {
+  display: block;
+  width: 150px;
+  height: auto;
 }
 
 .receipt-card {

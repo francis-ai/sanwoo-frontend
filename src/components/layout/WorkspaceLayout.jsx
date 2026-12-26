@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-do
 import { useAuth } from "../../context/useAuth.js";
 import { useWorkspaceData } from "../../context/useWorkspaceData.js";
 import AppIcon from "../ui/AppIcon.jsx";
+import BrandLogo from "../ui/BrandLogo.jsx";
 import DataState from "../ui/DataState.jsx";
 import "./WorkspaceLayout.css";
 
@@ -63,7 +64,7 @@ export default function WorkspaceLayout({ localData = false }) {
   return (
     <div className="business-app">
       <aside className="app-sidebar">
-        <Link className="app-brand" to="/" aria-label="Sanwoo landing page"><img className="app-brand__mark" src="/sanwoo-mark.svg" alt="" />Sanwoo</Link>
+        <Link className="app-brand" to="/" aria-label="Sanwoo landing page"><BrandLogo className="app-brand__logo" alt="" /></Link>
         <p className="app-sidebar__label">Business workspace</p>
         <nav className="app-nav" aria-label="Business workspace">
           {visibleNavigation.map((item) => {
@@ -86,7 +87,7 @@ export default function WorkspaceLayout({ localData = false }) {
 
       <div className="app-main">
         <header className="app-topbar">
-          <Link className="mobile-brand" to={`${basePath}/dashboard`}><img className="app-brand__mark" src="/sanwoo-mark.svg" alt="" />Sanwoo</Link>
+          <Link className="mobile-brand" to={`${basePath}/dashboard`} aria-label="Sanwoo dashboard"><BrandLogo className="app-brand__logo" alt="" /></Link>
           <span className="topbar-title">{pageTitle}</span>
           <div className="topbar-right">
             <span className="topbar-business">{businessName}</span>

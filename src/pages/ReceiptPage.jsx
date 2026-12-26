@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
+import BrandLogo from "../components/ui/BrandLogo.jsx";
 import { demoInvoices } from "../data/demoData.js";
 import { formatNaira } from "../utils/formatCurrency.js";
 import "./ReceiptPage.css";
@@ -15,7 +16,7 @@ export default function ReceiptPage() {
   return (
     <main className="receipt-page">
       <div className="receipt-shell">
-        <Link className="receipt-brand" to="/"><img className="app-brand__mark" src="/sanwoo-mark.svg" alt="" />Sanwoo</Link>
+        <Link className="receipt-brand" to="/" aria-label="Sanwoo home"><BrandLogo className="receipt-brand__logo" alt="" /></Link>
         {invoice ? (
           <section className="receipt-card" aria-labelledby="receipt-title">
             <p className="receipt-sample-tag">Example receipt · Sample data</p>

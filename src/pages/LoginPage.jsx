@@ -1,14 +1,18 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
+import AuthLayout from "../components/auth/AuthLayout.jsx";
+import AppIcon from "../components/ui/AppIcon.jsx";
+import BrandLogo from "../components/ui/BrandLogo.jsx";
 import { useAuth } from "../context/useAuth.js";
 import { getRoleDashboardPath } from "../utils/roleRoutes.js";
 
 export default function LoginPage() {
-  const { login, status, apiConfigured, user } = useAuth();
+  const { login, status, apiConfigured, demoModeEnabled, user } = useAuth();
   const navigate = useNavigate();
   const [credentials, setCredentials] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     document.title = "Sign in — Sanwoo";
@@ -32,21 +36,27 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="login-page">
+    <AuthLayout title={<>Make getting paid<br />feel simpler.</>} description="Keep the everyday details of your business moving, all in one thoughtful workspace.">
       <section className="login-card">
-        <Link className="login-brand" to="/"><img className="app-brand__mark" src="/sanwoo-mark.svg" alt="" />Sanwoo</Link>
-        <p className="app-eyebrow">Your business, in good hands</p>
+        <Link className="login-brand" to="/" aria-label="Sanwoo home"><BrandLogo className="login-brand__logo" alt="" /></Link>
+        <p className="app-eyebrow">WELCOME BACK</p>
         <h1>Welcome back</h1>
-        <p className="page-intro__copy">Sign in to continue to your Sanwoo workspace.</p>
+        <p className="auth-form-copy">Sign in to continue to your Sanwoo workspace.</p>
         <form onSubmit={handleSubmit}>
           <label className="field-label">Email address<input required type="email" autoComplete="email" value={credentials.email} disabled={submitting} onChange={(event) => setCredentials((current) => ({ ...current, email: event.target.value }))} placeholder="you@business.com" /></label>
-          <label className="field-label">Password<input required type="password" autoComplete="current-password" value={credentials.password} disabled={submitting} onChange={(event) => setCredentials((current) => ({ ...current, password: event.target.value }))} placeholder="Your password" /></label>
+          <label className="field-label">Password
+            <span className="password-field">
+              <input required type={showPassword ? "text" : "password"} autoComplete="current-password" value={credentials.password} disabled={submitting} onChange={(event) => setCredentials((current) => ({ ...current, password: event.target.value }))} placeholder="Your password" />
+              <button type="button" className="password-visibility" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword((visible) => !visible)}><AppIcon name={showPassword ? "eyeOff" : "eye"} size={18} /></button>
+            </span>
+          </label>
           {error && <p className="form-error" role="alert">{error}</p>}
-          <button type="submit" className="app-button app-button--primary login-submit" disabled={submitting}>{submitting ? "Signing in…" : "Sign in"}</button>
+          <button type="submit" className="app-button app-button--primary login-submit" disabled={submitting}>{submitting ? "Signing in…" : "Sign in"}<AppIcon name="arrow" size={16} /></button>
         </form>
+        {!apiConfigured && <p className="auth-preview-note">{demoModeEnabled ? "Preview sign-in · Use your configured sample account." : "Sign-in is unavailable until your account service is connected."}</p>}
         <p className="login-workspace-link">New to Sanwoo? <Link to="/signup">Create an account</Link></p>
         <p className="login-workspace-link login-workspace-link--receipt">See a completed payment? <Link to="/receipt/INV-1047">View sample receipt</Link></p>
       </section>
-    </main>
+    </AuthLayout>
   );
 }

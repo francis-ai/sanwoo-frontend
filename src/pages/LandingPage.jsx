@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import BrandLogo from "../components/ui/BrandLogo.jsx";
 import "../App.css";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -106,8 +107,7 @@ function ProductSnapshot() {
       <div className="invoice-card">
         <div className="invoice-card__top">
           <div className="mini-brand">
-            <img className="mini-brand__mark" src="/sanwoo-mark.svg" alt="" />
-            <span>Sanwoo</span>
+            <BrandLogo className="mini-brand__logo" alt="" />
           </div>
           <span className="invoice-label">INVOICE</span>
         </div>
@@ -152,8 +152,7 @@ function Header() {
   return (
     <header className="site-header">
       <a className="brand" href="#top" aria-label="Sanwoo home">
-        <img className="brand__mark" src="/sanwoo-mark.svg" alt="" />
-        <span>sanwoo</span>
+        <BrandLogo className="brand__logo" tone="white" />
       </a>
       <nav className="main-nav" aria-label="Main navigation">
         <a href="#how-it-works">How it works</a>
@@ -340,7 +339,7 @@ function LandingPage() {
 
       <section className="about-section section-pad" id="about">
         <div className="content-width about-panel">
-          <img className="about-mark" src="/sanwoo-mark.svg" alt="" />
+          <BrandLogo className="about-mark" variant="symbol" tone="white" alt="" />
           <div className="about-copy">
             <p className="eyebrow">A better kind of business tool</p>
             <h2>Built for real work.<br /><em>Not more admin.</em></h2>
@@ -357,8 +356,7 @@ function LandingPage() {
         <div className="content-width footer-main">
           <div className="footer-brand">
             <a className="brand brand--footer" href="#top">
-              <img className="brand__mark" src="/sanwoo-mark.svg" alt="" />
-              <span>sanwoo</span>
+              <BrandLogo className="brand__logo" tone="white" />
             </a>
             <p>Make getting paid<br />the easy part.</p>
           </div>

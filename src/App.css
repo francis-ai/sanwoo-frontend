@@ -36,18 +36,16 @@
   text-decoration: none;
 }
 
-.brand__mark {
-  width: 38px;
-  height: 38px;
-  flex: 0 0 auto;
-  object-fit: contain;
+.brand__logo {
+  display: block;
+  width: 142px;
+  height: auto;
 }
 
-.mini-brand__mark {
-  width: 31px;
-  height: 31px;
-  flex: 0 0 auto;
-  object-fit: contain;
+.mini-brand__logo {
+  display: block;
+  width: 92px;
+  height: auto;
 }
 
 .header-actions {
@@ -323,11 +321,6 @@
   color: #21483d;
   font-size: 12px;
   font-weight: 700;
-}
-
-.mini-brand__mark {
-  width: 23px;
-  height: 23px;
 }
 
 .invoice-label {
@@ -988,8 +981,8 @@
 }
 
 .about-mark {
-  width: 116px;
-  height: 116px;
+  width: 88px;
+  height: 98px;
   object-fit: contain;
   position: relative;
   z-index: 1;
@@ -1058,9 +1051,8 @@
   font-size: 20px;
 }
 
-.brand--footer .brand__mark {
-  width: 28px;
-  height: 28px;
+.brand--footer .brand__logo {
+  width: 132px;
 }
 
 .footer-brand > p {
@@ -1155,9 +1147,8 @@
     font-size: 20px;
   }
 
-  .brand__mark {
-    width: 28px;
-    height: 28px;
+  .brand__logo {
+    width: 116px;
   }
 
   .main-nav {
@@ -1371,8 +1362,8 @@
   }
 
   .about-mark {
-    width: 66px;
-    height: 66px;
+    width: 60px;
+    height: 67px;
   }
 
   .about-copy h2 {

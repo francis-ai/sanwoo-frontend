@@ -17,25 +17,19 @@
 .admin-brand {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   color: #123c35;
-  font-size: 19px;
-  font-weight: 750;
-  letter-spacing: -.8px;
   text-decoration: none;
 }
 
-.admin-brand img {
-  width: 34px;
-  height: 34px;
-}
-
-.admin-brand span {
-  display: grid;
+.admin-brand__logo {
+  display: block;
+  width: 124px;
+  height: auto;
 }
 
 .admin-brand small {
-  margin-top: 1px;
+  margin-top: 3px;
   color: #7a8a80;
   font-size: 7px;
   font-weight: 700;
@@ -580,13 +574,8 @@
     padding-inline: 16px;
   }
 
-  .admin-brand {
-    font-size: 17px;
-  }
-
-  .admin-brand img {
-    width: 30px;
-    height: 30px;
+  .admin-brand__logo {
+    width: 108px;
   }
 
   .admin-header__user {

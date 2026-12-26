@@ -19,10 +19,9 @@ The landing page uses GSAP for its entrance and scroll animations, with motion d
 
 ## Brand assets
 
-- The mark combines a flowing ribbon-shaped “S” with a check to connect the brand to invoices and successful payment.
-- `public/sanwoo-mark.svg` is the transparent ribbon-and-check mark for app headers and compact placements.
-- `public/sanwoo-logo.svg` is the horizontal logo lockup with the “Invoices that get paid” tagline.
-- `public/favicon.svg` is the rounded, dark-emerald app icon.
+- `src/assets/logos/` contains the official transparent PNG logo, wordmark, symbol, and square icon in green and white variants.
+- `src/components/ui/BrandLogo.jsx` provides the shared asset mapping. Use the full logo on the landing, sign-in, receipt, and admin headers; use the symbol for compact product branding and the white variants on dark surfaces.
+- Vite builds `sanwoo-icon-green.png` from the asset folder as the site favicon.
 - Core palette: emerald `#123C35`, sage `#D5E8D5`, and gold `#F2B84B`. Use emerald for trust and contrast, sage for calm surfaces, and gold as a restrained confirmation accent rather than small body text.
 - Typography pairs DM Sans for product UI with DM Serif Display for editorial emphasis.
 

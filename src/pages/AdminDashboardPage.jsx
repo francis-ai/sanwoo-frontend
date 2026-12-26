@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth.js";
 import AppIcon from "../components/ui/AppIcon.jsx";
+import BrandLogo from "../components/ui/BrandLogo.jsx";
 import "./AdminDashboardPage.css";
 
 const demoMetrics = [
@@ -204,8 +205,8 @@ export default function AdminDashboardPage() {
     <div className="admin-console">
       <header className="admin-header">
         <Link className="admin-brand" to="/" aria-label="Sanwoo home">
-          <img src="/sanwoo-mark.svg" alt="" />
-          <span>sanwoo<small>PLATFORM</small></span>
+          <BrandLogo className="admin-brand__logo" alt="" />
+          <small>PLATFORM</small>
         </Link>
         <div className="admin-header__account">
           <span className="admin-avatar">{user?.name?.slice(0, 2).toUpperCase() || "SA"}</span>
