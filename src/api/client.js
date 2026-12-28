@@ -1,7 +1,7 @@
 const configuredBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim();
-const apiBaseUrl = (configuredBaseUrl || "/api").replace(/\/+$/, "");
+const apiBaseUrl = (import.meta.env.PROD ? "/api" : configuredBaseUrl || "/api").replace(/\/+$/, "");
 
-export const isApiConfigured = Boolean(configuredBaseUrl);
+export const isApiConfigured = Boolean(configuredBaseUrl) || import.meta.env.PROD;
 
 export class ApiError extends Error {
   constructor(message, status = 0) {
