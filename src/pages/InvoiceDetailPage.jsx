@@ -72,7 +72,7 @@ export default function InvoiceDetailPage() {
             {invoice.payments?.length ? invoice.payments.map((payment) => (
               <article className="invoice-payment-entry" key={payment.reference}>
                 <header>
-                  <strong>{payment.provider === "paystack" ? "Paystack" : payment.provider === "flutterwave" ? "Flutterwave" : payment.provider}</strong>
+                  <strong>{payment.provider === "paystack" ? "Paystack" : payment.provider === "flutterwave" ? "Flutterwave" : payment.provider} · {payment.gatewayMode || "test"} mode</strong>
                   <span className={`payment-detail-status payment-detail-status--${payment.chargeStatus}`}>{paymentStatusLabel(payment.chargeStatus)}</span>
                 </header>
                 <dl>

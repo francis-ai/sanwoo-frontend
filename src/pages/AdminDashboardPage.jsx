@@ -286,9 +286,13 @@ export default function AdminDashboardPage() {
 
   function renderOperations() {
     const activeProvider = gatewaySettings?.activeProvider;
-    const providerConfigured = activeProvider && gatewaySettings?.providers?.[activeProvider];
+    const activeMode = gatewaySettings?.activeMode || "test";
+    const providerSettings = activeProvider && gatewaySettings?.providers?.[activeProvider];
+    const providerConfigured = typeof providerSettings === "boolean"
+      ? providerSettings
+      : Boolean(providerSettings?.[activeMode]);
     const services = [
-      { name: "Payments provider", detail: "Payment processing and settlement", status: isDemoSession ? "Preview only" : providerConfigured ? `${activeProvider} test mode` : "Configure a provider" },
+      { name: "Payments provider", detail: "Payment processing and settlement", status: isDemoSession ? "Preview only" : providerConfigured ? `${activeProvider} ${activeMode} mode` : "Configure a provider" },
       { name: "Email delivery", detail: "Invoice and account notifications", status: "Not configured" },
       { name: "Platform API", detail: "Admin data and business management", status: isDemoSession ? "Preview only" : apiConfigured ? "Connected" : "Not connected" },
     ];

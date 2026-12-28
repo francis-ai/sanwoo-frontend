@@ -107,7 +107,7 @@ export default function AdminPaymentsTable({ search, statusFilter, apiConfigured
             </div>
             <dl className="admin-payment-details">
               <div><dt>Amount</dt><dd>₦{Number(selectedPayment.amount).toLocaleString("en-NG")} {selectedPayment.currency || "NGN"}</dd></div>
-              <div><dt>Provider</dt><dd>{selectedPayment.provider}</dd></div>
+              <div><dt>Provider</dt><dd>{selectedPayment.provider} · {selectedPayment.gatewayMode || "test"} mode</dd></div>
               <div><dt>Business</dt><dd>{selectedPayment.businessName || "—"}</dd></div>
               <div><dt>Business owner</dt><dd>{selectedPayment.businessOwner || "—"}</dd></div>
               <div><dt>Business contact</dt><dd>{selectedPayment.businessEmail || "—"}</dd></div>
