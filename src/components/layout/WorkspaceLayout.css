@@ -1477,6 +1477,34 @@
   margin: 5px 0 0;
 }
 
+.bank-account-form {
+  margin-top: 16px;
+  display: grid;
+  gap: 3px;
+}
+
+.bank-account-form .field-label select {
+  width: 100%;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid #dbe6dd;
+  border-radius: 5px;
+  color: #283b2e;
+  background: #fff;
+  font-size: 11px;
+}
+
+.bank-account-form .field-label select:focus {
+  border-color: #70ad85;
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(22, 121, 74, .09);
+}
+
+.bank-account-submit {
+  width: fit-content;
+  margin-top: 9px;
+}
+
 .profile-form-actions {
   margin-top: 14px;
 }
@@ -1987,6 +2015,35 @@
 .password-visibility:focus-visible {
   outline: 2px solid #6ca987;
   outline-offset: 1px;
+}
+
+.auth-divider {
+  margin: 22px 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #929e95;
+  font-size: 9px;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  height: 1px;
+  flex: 1;
+  content: "";
+  background: #e8eee9;
+}
+
+.google-signin {
+  width: 100%;
+  min-height: 42px;
+  display: flex;
+  justify-content: center;
+}
+
+.google-signin.is-disabled {
+  opacity: .6;
+  pointer-events: none;
 }
 
 .login-submit {

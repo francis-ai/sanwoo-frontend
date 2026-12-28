@@ -137,6 +137,18 @@ export function AuthProvider({ children }) {
     return createdUser;
   }, [demoAccounts]);
 
+  const loginWithGoogle = useCallback(async (credential) => {
+    if (!isApiConfigured) {
+      throw new Error("Connect the Sanwoo API to use Google sign-in.");
+    }
+    const currentUser = requireSupportedRole(await authApi.loginWithGoogle(credential));
+    setUser(currentUser);
+    setIsDemoSession(false);
+    setStatus("authenticated");
+    setError(null);
+    return currentUser;
+  }, []);
+
   const updateProfile = useCallback(async (details) => {
     let updatedUser;
     if (isApiConfigured) {
@@ -169,6 +181,15 @@ export function AuthProvider({ children }) {
     return updatedUser;
   }, [demoAccounts, user]);
 
+  const saveBankAccount = useCallback(async (details) => {
+    if (!isApiConfigured) {
+      throw new Error("Connect the Sanwoo API and configure a payment gateway to verify a bank account.");
+    }
+    const bankAccount = await authApi.saveBankAccount(details);
+    setUser((currentUser) => currentUser ? { ...currentUser, bankAccount } : currentUser);
+    return bankAccount;
+  }, []);
+
   const logout = useCallback(async () => {
     if (isApiConfigured && !isDemoSession) await authApi.logout();
     setUser(null);
@@ -187,14 +208,16 @@ export function AuthProvider({ children }) {
     status,
     error,
     login,
+    loginWithGoogle,
     signUp,
+    saveBankAccount,
     updateProfile,
     logout,
     retry,
     apiConfigured: isApiConfigured,
     demoModeEnabled,
     isDemoSession,
-  }), [user, status, error, login, signUp, updateProfile, logout, retry, isDemoSession]);
+  }), [user, status, error, login, loginWithGoogle, signUp, saveBankAccount, updateProfile, logout, retry, isDemoSession]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

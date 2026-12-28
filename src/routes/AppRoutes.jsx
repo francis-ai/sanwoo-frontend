@@ -10,6 +10,7 @@ import InvoiceDetailPage from "../pages/InvoiceDetailPage.jsx";
 import InvoicesPage from "../pages/InvoicesPage.jsx";
 import LandingPage from "../pages/LandingPage.jsx";
 import LoginPage from "../pages/LoginPage.jsx";
+import { PayInvoicePage, PaymentReturnPage } from "../pages/PaymentPages.jsx";
 import NotFoundPage from "../pages/NotFoundPage.jsx";
 import NotificationsPage from "../pages/NotificationsPage.jsx";
 import ProfilePage from "../pages/ProfilePage.jsx";
@@ -72,6 +73,8 @@ export default function AppRoutes() {
       </Route>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignupPage />} />
+      <Route path="/pay/:token" element={<PayInvoicePage />} />
+      <Route path="/payment/return" element={<PaymentReturnPage />} />
       <Route path="/receipt/:invoiceId" element={<ReceiptPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

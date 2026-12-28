@@ -1,4 +1,4 @@
-import { apiRequest, unwrapResource } from "./client.js";
+import { apiRequest, unwrapList, unwrapResource } from "./client.js";
 
 export const authApi = {
   async currentUser() {
@@ -15,6 +15,21 @@ export const authApi = {
       method: "POST",
       body: JSON.stringify(details),
     }), "sign-up");
+  },
+  async loginWithGoogle(credential) {
+    return unwrapResource(await apiRequest("/auth/google", {
+      method: "POST",
+      body: JSON.stringify({ credential }),
+    }), "Google sign-in");
+  },
+  async listBanks() {
+    return unwrapList(await apiRequest("/auth/banks"), "banks");
+  },
+  async saveBankAccount(details) {
+    return unwrapResource(await apiRequest("/auth/bank-account", {
+      method: "PUT",
+      body: JSON.stringify(details),
+    }), "payout account");
   },
   async updateProfile(details) {
     return unwrapResource(await apiRequest("/auth/profile", {

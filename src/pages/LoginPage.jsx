@@ -1,18 +1,20 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import AuthLayout from "../components/auth/AuthLayout.jsx";
+import GoogleSignInButton from "../components/auth/GoogleSignInButton.jsx";
 import AppIcon from "../components/ui/AppIcon.jsx";
 import BrandLogo from "../components/ui/BrandLogo.jsx";
 import { useAuth } from "../context/useAuth.js";
 import { getRoleDashboardPath } from "../utils/roleRoutes.js";
 
 export default function LoginPage() {
-  const { login, status, apiConfigured, demoModeEnabled, user } = useAuth();
+  const { login, loginWithGoogle, status, apiConfigured, demoModeEnabled, user } = useAuth();
   const navigate = useNavigate();
   const [credentials, setCredentials] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [googleSubmitting, setGoogleSubmitting] = useState(false);
 
   useEffect(() => {
     document.title = "Sign in — Sanwoo";
@@ -35,6 +37,19 @@ export default function LoginPage() {
     }
   }
 
+  async function handleGoogleCredential(credential) {
+    setError("");
+    setGoogleSubmitting(true);
+    try {
+      const account = await loginWithGoogle(credential);
+      navigate(getRoleDashboardPath(account, true), { replace: true });
+    } catch (loginError) {
+      setError(loginError.message);
+    } finally {
+      setGoogleSubmitting(false);
+    }
+  }
+
   return (
     <AuthLayout title={<>Make getting paid<br />feel simpler.</>} description="Keep the everyday details of your business moving, all in one thoughtful workspace.">
       <section className="login-card">
@@ -51,9 +66,15 @@ export default function LoginPage() {
             </span>
           </label>
           {error && <p className="form-error" role="alert">{error}</p>}
-          <button type="submit" className="app-button app-button--primary login-submit" disabled={submitting}>{submitting ? "Signing in…" : "Sign in"}<AppIcon name="arrow" size={16} /></button>
+          <button type="submit" className="app-button app-button--primary login-submit" disabled={submitting || googleSubmitting}>{submitting ? "Signing in…" : "Sign in"}<AppIcon name="arrow" size={16} /></button>
         </form>
         {!apiConfigured && <p className="auth-preview-note">{demoModeEnabled ? "Preview sign-in · Use your configured sample account." : "Sign-in is unavailable until your account service is connected."}</p>}
+        {apiConfigured && import.meta.env.VITE_GOOGLE_CLIENT_ID && (
+          <>
+            <div className="auth-divider"><span>or continue with</span></div>
+            <GoogleSignInButton onCredential={handleGoogleCredential} onError={(googleError) => setError(googleError.message)} disabled={submitting || googleSubmitting} />
+          </>
+        )}
         <p className="login-workspace-link">New to Sanwoo? <Link to="/signup">Create an account</Link></p>
         <p className="login-workspace-link login-workspace-link--receipt">See a completed payment? <Link to="/receipt/INV-1047">View sample receipt</Link></p>
       </section>

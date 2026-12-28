@@ -3,6 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth.js";
 import AppIcon from "../components/ui/AppIcon.jsx";
 import BrandLogo from "../components/ui/BrandLogo.jsx";
+import AdminPaymentsTable from "../components/admin/AdminPaymentsTable.jsx";
+import PaymentGatewaySettings from "../components/admin/PaymentGatewaySettings.jsx";
 import "./AdminDashboardPage.css";
 
 const demoMetrics = [
@@ -54,7 +56,7 @@ function EmptyAdminData({ copy }) {
 }
 
 export default function AdminDashboardPage() {
-  const { user, logout, isDemoSession } = useAuth();
+  const { user, logout, isDemoSession, apiConfigured } = useAuth();
   const navigate = useNavigate();
   const [logoutError, setLogoutError] = useState("");
   const [section, setSection] = useState("overview");
@@ -174,7 +176,9 @@ export default function AdminDashboardPage() {
             ))}
             {!visiblePayments.length && <tr><td className="admin-no-results" colSpan="6">No payments match your search.</td></tr>}
           </AdminTable>
-        ) : <EmptyAdminData copy="Payment records will be available when the admin API is connected." />}
+        ) : (
+          <AdminPaymentsTable search={search} statusFilter={statusFilter} apiConfigured={apiConfigured} />
+        )}
       </section>
     );
   }
@@ -186,16 +190,19 @@ export default function AdminDashboardPage() {
       { name: "Platform API", detail: "Admin data and business management", status: isDemoSession ? "Preview only" : "Not connected" },
     ];
     return (
-      <section className="admin-operations-grid" aria-label="Platform integrations">
-        {services.map((service) => (
-          <article className="admin-operation-card" key={service.name}>
-            <span className="admin-operation-icon"><AppIcon name="settings" size={17} /></span>
-            <div><strong>{service.name}</strong><small>{service.detail}</small></div>
-            <span className="admin-operation-status">{service.status}</span>
-          </article>
-        ))}
-        <p className="admin-operations-note">These indicators describe the current preview only. Configure integrations on the server before handling real payments or customer data.</p>
-      </section>
+      <>
+        <PaymentGatewaySettings />
+        <section className="admin-operations-grid" aria-label="Platform integrations">
+          {services.map((service) => (
+            <article className="admin-operation-card" key={service.name}>
+              <span className="admin-operation-icon"><AppIcon name="settings" size={17} /></span>
+              <div><strong>{service.name}</strong><small>{service.detail}</small></div>
+              <span className="admin-operation-status">{service.status}</span>
+            </article>
+          ))}
+          <p className="admin-operations-note">These indicators describe the current preview only. Configure integrations on the server before handling real payments or customer data.</p>
+        </section>
+      </>
     );
   }
 

@@ -1,19 +1,21 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import AuthLayout from "../components/auth/AuthLayout.jsx";
+import GoogleSignInButton from "../components/auth/GoogleSignInButton.jsx";
 import AppIcon from "../components/ui/AppIcon.jsx";
 import BrandLogo from "../components/ui/BrandLogo.jsx";
 import { useAuth } from "../context/useAuth.js";
 import { getRoleDashboardPath } from "../utils/roleRoutes.js";
 
 export default function SignupPage() {
-  const { signUp, status, apiConfigured, demoModeEnabled, user } = useAuth();
+  const { signUp, loginWithGoogle, status, apiConfigured, demoModeEnabled, user } = useAuth();
   const navigate = useNavigate();
   const [details, setDetails] = useState({ name: "", businessName: "", email: "", password: "", confirmPassword: "" });
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [googleSubmitting, setGoogleSubmitting] = useState(false);
 
   useEffect(() => {
     document.title = "Create your account — Sanwoo";
@@ -48,6 +50,19 @@ export default function SignupPage() {
     }
   }
 
+  async function handleGoogleCredential(credential) {
+    setError("");
+    setGoogleSubmitting(true);
+    try {
+      const account = await loginWithGoogle(credential);
+      navigate(getRoleDashboardPath(account, true), { replace: true });
+    } catch (signupError) {
+      setError(signupError.message);
+    } finally {
+      setGoogleSubmitting(false);
+    }
+  }
+
   return (
     <AuthLayout title={<>Build your business.<br />We’ll help with the details.</>} description="Set up your workspace to create invoices, share payment links, and follow every payment.">
       <section className="login-card signup-card">
@@ -72,9 +87,15 @@ export default function SignupPage() {
             </span>
           </label>
           {error && <p className="form-error" role="alert">{error}</p>}
-          <button type="submit" className="app-button app-button--primary login-submit" disabled={submitting || (!apiConfigured && !demoModeEnabled)}>{submitting ? "Creating account…" : "Create account"}<AppIcon name="arrow" size={16} /></button>
+          <button type="submit" className="app-button app-button--primary login-submit" disabled={submitting || googleSubmitting || (!apiConfigured && !demoModeEnabled)}>{submitting ? "Creating account…" : "Create account"}<AppIcon name="arrow" size={16} /></button>
         </form>
         {!apiConfigured && <p className="auth-preview-note">{demoModeEnabled ? "Preview sign-up · New accounts stay in this browser session." : "Account creation is unavailable until your account service is connected."}</p>}
+        {apiConfigured && import.meta.env.VITE_GOOGLE_CLIENT_ID && (
+          <>
+            <div className="auth-divider"><span>or sign up with</span></div>
+            <GoogleSignInButton label="signup_with" onCredential={handleGoogleCredential} onError={(googleError) => setError(googleError.message)} disabled={submitting || googleSubmitting} />
+          </>
+        )}
         <p className="login-workspace-link">Already have an account? <Link to="/login">Sign in</Link></p>
         <p className="signup-role-note">Business accounts are created as business owners. Admin access is provisioned separately.</p>
       </section>

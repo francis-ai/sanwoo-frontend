@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
+import { authApi } from "../api/authApi.js";
 import { useAuth } from "../context/useAuth.js";
 import { useWorkspaceData } from "../context/useWorkspaceData.js";
 import PageIntro from "../components/ui/PageIntro.jsx";
@@ -21,11 +22,28 @@ function profileFromUser(user) {
 
 export default function ProfilePage() {
   const { localData } = useOutletContext();
-  const { user, updateProfile } = useAuth();
+  const { user, updateProfile, saveBankAccount } = useAuth();
   const { notify } = useWorkspaceData();
   const [form, setForm] = useState(() => profileFromUser(user));
+  const [banks, setBanks] = useState([]);
+  const [bankForm, setBankForm] = useState({ bankCode: "", accountNumber: "" });
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [bankError, setBankError] = useState("");
+  const [bankSaving, setBankSaving] = useState(false);
+
+  useEffect(() => {
+    if (localData) return undefined;
+    let active = true;
+    authApi.listBanks()
+      .then((nextBanks) => {
+        if (active) setBanks(nextBanks);
+      })
+      .catch((loadError) => {
+        if (active) setBankError(loadError.message);
+      });
+    return () => { active = false; };
+  }, [localData]);
 
   const update = (key) => (event) => {
     setForm((current) => ({ ...current, [key]: event.target.value }));
@@ -66,6 +84,31 @@ export default function ProfilePage() {
     }
   }
 
+  async function handleBankSubmit(event) {
+    event.preventDefault();
+    setBankError("");
+    const bank = banks.find((item) => item.code === bankForm.bankCode);
+    if (!bank) {
+      setBankError("Choose a bank from the list.");
+      return;
+    }
+
+    setBankSaving(true);
+    try {
+      await saveBankAccount({
+        bankCode: bank.code,
+        bankName: bank.name,
+        accountNumber: bankForm.accountNumber.trim(),
+      });
+      setBankForm((current) => ({ ...current, accountNumber: "" }));
+      notify("Verified payout account saved.");
+    } catch (saveError) {
+      setBankError(saveError.message);
+    } finally {
+      setBankSaving(false);
+    }
+  }
+
   return (
     <>
       <PageIntro title="Business profile" copy="Manage your account and the details customers see on your invoices." />
@@ -95,10 +138,31 @@ export default function ProfilePage() {
             </div>
           </form>
         </Panel>
-        <Panel title="Payment destination" className="profile-panel">
-          <p className="panel-copy">Payments are settled directly to this bank account through your payment provider.</p>
-          <div className="bank-card"><span className="bank-card__symbol">₦</span><div><strong>GTBank</strong><small>•••• •••• 4821</small></div><StatusBadge status="Verified" /></div>
-          <p className="profile-disclaimer">{localData ? "Bank details shown here are sample information. Bank details are masked." : "Bank details are masked. Update them through account settings."}</p>
+        <Panel title="Payout account" className="profile-panel">
+          <p className="panel-copy">Verified payments are transferred to this account through your active provider.</p>
+          {user?.bankAccount ? (
+            <div className="bank-card"><span className="bank-card__symbol">₦</span><div><strong>{user.bankAccount.bankName}</strong><small>{user.bankAccount.accountName} · {user.bankAccount.accountNumberMasked}</small></div><StatusBadge status="Verified" /></div>
+          ) : (
+            <p className="profile-disclaimer">No verified payout account saved yet.</p>
+          )}
+          {localData ? (
+            <p className="profile-disclaimer">Connect the backend and configure a test payment gateway to verify a bank account.</p>
+          ) : (
+            <form className="bank-account-form" onSubmit={handleBankSubmit}>
+              <label className="field-label">Bank
+                <select required value={bankForm.bankCode} onChange={(event) => setBankForm((current) => ({ ...current, bankCode: event.target.value }))} disabled={bankSaving || !banks.length}>
+                  <option value="">{banks.length ? "Select bank" : "Banks unavailable"}</option>
+                  {banks.map((bank) => <option value={bank.code} key={bank.code}>{bank.name}</option>)}
+                </select>
+              </label>
+              <label className="field-label">Account number
+                <input required inputMode="numeric" autoComplete="off" maxLength={10} pattern="[0-9]{10}" value={bankForm.accountNumber} onChange={(event) => setBankForm((current) => ({ ...current, accountNumber: event.target.value.replace(/\D/g, "").slice(0, 10) }))} placeholder="10-digit account number" disabled={bankSaving} />
+              </label>
+              {bankError && <p className="form-error" role="alert">{bankError}</p>}
+              <button type="submit" className="app-button app-button--outline bank-account-submit" disabled={bankSaving || !banks.length}>{bankSaving ? "Verifying…" : user?.bankAccount ? "Update payout account" : "Verify and save account"}</button>
+            </form>
+          )}
+          <p className="profile-disclaimer">Account number is verified by the active payment provider and shown masked after saving.</p>
         </Panel>
       </div>
     </>
