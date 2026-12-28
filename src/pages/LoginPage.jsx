@@ -4,6 +4,7 @@ import AuthLayout from "../components/auth/AuthLayout.jsx";
 import GoogleSignInButton from "../components/auth/GoogleSignInButton.jsx";
 import AppIcon from "../components/ui/AppIcon.jsx";
 import BrandLogo from "../components/ui/BrandLogo.jsx";
+import { authApi } from "../api/authApi.js";
 import { useAuth } from "../context/useAuth.js";
 import { getRoleDashboardPath } from "../utils/roleRoutes.js";
 
@@ -15,6 +16,9 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [googleSubmitting, setGoogleSubmitting] = useState(false);
+  const [unverifiedLogin, setUnverifiedLogin] = useState(false);
+  const [resendingVerification, setResendingVerification] = useState(false);
+  const [verificationMessage, setVerificationMessage] = useState("");
 
   useEffect(() => {
     document.title = "Sign in — Sanwoo";
@@ -26,19 +30,41 @@ export default function LoginPage() {
   async function handleSubmit(event) {
     event.preventDefault();
     setError("");
+    setUnverifiedLogin(false);
+    setVerificationMessage("");
     setSubmitting(true);
     try {
       const account = await login(credentials);
       navigate(getRoleDashboardPath(account, apiConfigured), { replace: true });
     } catch (loginError) {
       setError(loginError.message);
+      setUnverifiedLogin(loginError.status === 403);
     } finally {
       setSubmitting(false);
     }
   }
 
+  async function handleResendVerification() {
+    if (!credentials.email.trim()) {
+      setError("Enter your email address above first.");
+      return;
+    }
+    setError("");
+    setResendingVerification(true);
+    try {
+      const result = await authApi.resendVerification(credentials.email.trim());
+      setVerificationMessage(result.message);
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setResendingVerification(false);
+    }
+  }
+
   async function handleGoogleCredential(credential) {
     setError("");
+    setUnverifiedLogin(false);
+    setVerificationMessage("");
     setGoogleSubmitting(true);
     try {
       const account = await loginWithGoogle(credential);
@@ -65,9 +91,19 @@ export default function LoginPage() {
               <button type="button" className="password-visibility" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword((visible) => !visible)}><AppIcon name={showPassword ? "eyeOff" : "eye"} size={18} /></button>
             </span>
           </label>
+          {apiConfigured && <Link className="auth-forgot-link" to="/forgot-password">Forgot password?</Link>}
           {error && <p className="form-error" role="alert">{error}</p>}
           <button type="submit" className="app-button app-button--primary login-submit" disabled={submitting || googleSubmitting}>{submitting ? "Signing in…" : "Sign in"}<AppIcon name="arrow" size={16} /></button>
         </form>
+        {unverifiedLogin && (
+          <div className="auth-verification-prompt">
+            <p>Verify your email address before signing in.</p>
+            <button type="button" className="auth-inline-button" onClick={handleResendVerification} disabled={resendingVerification}>
+              {resendingVerification ? "Sending…" : "Resend verification email"}
+            </button>
+            {verificationMessage && <p className="auth-form-success" role="status">{verificationMessage}</p>}
+          </div>
+        )}
         {!apiConfigured && <p className="auth-preview-note">{demoModeEnabled ? "Preview sign-in · Use your configured sample account." : "Sign-in is unavailable until your account service is connected."}</p>}
         {apiConfigured && import.meta.env.VITE_GOOGLE_CLIENT_ID && (
           <>

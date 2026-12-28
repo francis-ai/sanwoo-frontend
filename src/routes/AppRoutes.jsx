@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import WorkspaceLayout from "../components/layout/WorkspaceLayout.jsx";
 import { WorkspaceDataProvider } from "../context/WorkspaceDataContext.jsx";
@@ -14,12 +15,16 @@ import { PayInvoicePage, PaymentReturnPage } from "../pages/PaymentPages.jsx";
 import NotFoundPage from "../pages/NotFoundPage.jsx";
 import NotificationsPage from "../pages/NotificationsPage.jsx";
 import ProfilePage from "../pages/ProfilePage.jsx";
-import ReceiptPage from "../pages/ReceiptPage.jsx";
 import SignupPage from "../pages/SignupPage.jsx";
 import SettingsPage from "../pages/SettingsPage.jsx";
 import SupportPage from "../pages/SupportPage.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
 import { getRoleDashboardPath } from "../utils/roleRoutes.js";
+
+const ForgotPasswordPage = lazy(() => import("../pages/ForgotPasswordPage.jsx"));
+const ResetPasswordPage = lazy(() => import("../pages/ResetPasswordPage.jsx"));
+const VerifyEmailPage = lazy(() => import("../pages/VerifyEmailPage.jsx"));
+const ReceiptPage = lazy(() => import("../pages/ReceiptPage.jsx"));
 
 function LocalWorkspace() {
   const { apiConfigured, user } = useAuth();
@@ -54,29 +59,34 @@ const authenticatedRoutes = (
 
 export default function AppRoutes() {
   return (
-    <Routes>
-      <Route path="/" element={<LandingPage />} />
-      <Route element={<ProtectedRoute allowedRoles={["business_owner"]} allowDemo />}>
-        <Route element={<LocalWorkspace />}>
-          {workspaceRoutes}
+    <Suspense fallback={<main className="route-state" role="status">Loading account tools…</main>}>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route element={<ProtectedRoute allowedRoles={["business_owner"]} allowDemo />}>
+          <Route element={<LocalWorkspace />}>
+            {workspaceRoutes}
+          </Route>
         </Route>
-      </Route>
-      <Route path="/preview/*" element={<Navigate to="/dashboard" replace />} />
-      <Route path="/app" element={<ProtectedRoute allowedRoles={["business_owner"]} />}>
-        <Route element={<AuthenticatedWorkspace />}>
-          {authenticatedRoutes}
+        <Route path="/preview/*" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/app" element={<ProtectedRoute allowedRoles={["business_owner"]} />}>
+          <Route element={<AuthenticatedWorkspace />}>
+            {authenticatedRoutes}
+          </Route>
         </Route>
-      </Route>
-      <Route path="/admin" element={<ProtectedRoute allowedRoles={["admin"]} allowDemo />}>
-        <Route index element={<Navigate to="dashboard" replace />} />
-        <Route path="dashboard" element={<AdminDashboardPage />} />
-      </Route>
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/signup" element={<SignupPage />} />
-      <Route path="/pay/:token" element={<PayInvoicePage />} />
-      <Route path="/payment/return" element={<PaymentReturnPage />} />
-      <Route path="/receipt/:invoiceId" element={<ReceiptPage />} />
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+        <Route path="/admin" element={<ProtectedRoute allowedRoles={["admin"]} allowDemo />}>
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={<AdminDashboardPage />} />
+        </Route>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<SignupPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
+        <Route path="/pay/:token" element={<PayInvoicePage />} />
+        <Route path="/payment/return" element={<PaymentReturnPage />} />
+        <Route path="/receipt/:invoiceId" element={<ReceiptPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </Suspense>
   );
 }

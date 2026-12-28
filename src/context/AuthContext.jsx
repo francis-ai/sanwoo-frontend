@@ -104,15 +104,7 @@ export function AuthProvider({ children }) {
 
   const signUp = useCallback(async (details) => {
     if (isApiConfigured) {
-      const createdUser = requireSupportedRole(await authApi.register(details));
-      if (createdUser.role !== "business_owner") {
-        throw new Error("Public sign-up can only create business owner accounts.");
-      }
-      setUser(createdUser);
-      setIsDemoSession(false);
-      setStatus("authenticated");
-      setError(null);
-      return createdUser;
+      return authApi.register(details);
     }
 
     if (!demoModeEnabled) {

@@ -125,6 +125,7 @@ export function PaymentReturnPage() {
             <h1>Thank you.</h1>
             <p className="public-payment-copy">Your payment has been verified. The business’s payout is {state.payment.payoutStatus === "success" ? "confirmed" : "being processed"}.</p>
             <p className="public-payment-reference">Reference: {state.payment.reference}</p>
+            <Link className="public-payment-receipt-link" to={`/receipt/${encodeURIComponent(state.payment.reference)}`}>View and print receipt</Link>
           </>
         ) : (
           <><p className="public-payment-eyebrow">PAYMENT NOT CONFIRMED</p><h1>We couldn’t verify it.</h1><p className="public-payment-copy" role="alert">{state.error || "The provider did not confirm a successful payment. Contact the business before retrying."}</p></>

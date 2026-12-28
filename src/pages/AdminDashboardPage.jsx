@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { adminApi } from "../api/adminApi.js";
 import { useAuth } from "../context/useAuth.js";
 import AppIcon from "../components/ui/AppIcon.jsx";
 import BrandLogo from "../components/ui/BrandLogo.jsx";
 import AdminPaymentsTable from "../components/admin/AdminPaymentsTable.jsx";
+import AdminSupportInbox from "../components/admin/AdminSupportInbox.jsx";
 import PaymentGatewaySettings from "../components/admin/PaymentGatewaySettings.jsx";
+import { formatNaira } from "../utils/formatCurrency.js";
 import "./AdminDashboardPage.css";
 
 const demoMetrics = [
@@ -37,6 +40,7 @@ const sections = [
   { id: "overview", label: "Overview", icon: "home" },
   { id: "businesses", label: "Businesses", icon: "building" },
   { id: "payments", label: "Payments", icon: "receipt" },
+  { id: "support", label: "Support inbox", icon: "help" },
   { id: "operations", label: "Operations", icon: "settings" },
 ];
 
@@ -55,6 +59,25 @@ function EmptyAdminData({ copy }) {
   return <div className="admin-empty-state">{copy}</div>;
 }
 
+function formatActivityTime(value) {
+  const date = new Date(value);
+  const elapsedMinutes = Math.max(0, Math.floor((Date.now() - date.getTime()) / 60000));
+  if (!Number.isFinite(date.getTime())) return "";
+  if (elapsedMinutes < 1) return "Just now";
+  if (elapsedMinutes < 60) return `${elapsedMinutes} min ago`;
+  const elapsedHours = Math.floor(elapsedMinutes / 60);
+  if (elapsedHours < 24) return `${elapsedHours} hr ago`;
+  return date.toLocaleDateString("en-NG", { day: "numeric", month: "short" });
+}
+
+function formatJoinedDate(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isFinite(date.getTime())
+    ? date.toLocaleDateString("en-NG", { day: "2-digit", month: "short", year: "numeric" })
+    : "—";
+}
+
 export default function AdminDashboardPage() {
   const { user, logout, isDemoSession, apiConfigured } = useAuth();
   const navigate = useNavigate();
@@ -62,10 +85,46 @@ export default function AdminDashboardPage() {
   const [section, setSection] = useState("overview");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All statuses");
+  const [overview, setOverview] = useState({ data: null, error: "" });
+  const [businesses, setBusinesses] = useState({ data: [], error: "", loaded: false });
+  const [gatewaySettings, setGatewaySettings] = useState(null);
 
   useEffect(() => {
     document.title = `${sections.find((item) => item.id === section)?.label || "Overview"} — Sanwoo Admin`;
   }, [section]);
+
+  useEffect(() => {
+    if (!apiConfigured || isDemoSession) return undefined;
+    let active = true;
+
+    if (section === "overview") {
+      adminApi.summary()
+        .then((data) => {
+          if (active) setOverview({ data, error: "" });
+        })
+        .catch((error) => {
+          if (active) setOverview((current) => ({ ...current, error: error.message }));
+        });
+    } else if (section === "businesses") {
+      adminApi.businesses()
+        .then((data) => {
+          if (active) setBusinesses({ data, error: "", loaded: true });
+        })
+        .catch((error) => {
+          if (active) setBusinesses((current) => ({ ...current, error: error.message, loaded: true }));
+        });
+    } else if (section === "operations") {
+      adminApi.paymentSettings()
+        .then((data) => {
+          if (active) setGatewaySettings(data);
+        })
+        .catch(() => {
+          if (active) setGatewaySettings(null);
+        });
+    }
+
+    return () => { active = false; };
+  }, [apiConfigured, isDemoSession, section]);
 
   async function handleLogout() {
     setLogoutError("");
@@ -77,11 +136,15 @@ export default function AdminDashboardPage() {
     }
   }
 
-  const visibleBusinesses = useMemo(() => demoBusinesses.filter((business) => {
+  const businessRecords = isDemoSession ? demoBusinesses : businesses.data;
+  const overviewLoading = apiConfigured && !isDemoSession && section === "overview" && !overview.data && !overview.error;
+  const businessesLoading = apiConfigured && !isDemoSession && section === "businesses" && !businesses.loaded;
+  const visibleBusinesses = useMemo(() => businessRecords.filter((business) => {
     const matchesSearch = `${business.name} ${business.owner} ${business.email} ${business.location}`.toLowerCase().includes(search.toLowerCase());
-    const matchesStatus = statusFilter === "All statuses" || business.status === statusFilter;
+    const businessStatus = business.payoutStatus || business.status;
+    const matchesStatus = statusFilter === "All statuses" || businessStatus === statusFilter;
     return matchesSearch && matchesStatus;
-  }), [search, statusFilter]);
+  }), [businessRecords, search, statusFilter]);
 
   const visiblePayments = useMemo(() => demoPayments.filter((payment) => {
     const matchesSearch = `${payment.reference} ${payment.business} ${payment.customer} ${payment.amount}`.toLowerCase().includes(search.toLowerCase());
@@ -96,34 +159,49 @@ export default function AdminDashboardPage() {
   }
 
   function renderOverview() {
+    const liveMetrics = overview.data?.metrics;
+    const metrics = isDemoSession ? demoMetrics : liveMetrics ? [
+      { label: "Business accounts", value: liveMetrics.businessAccounts.value.toLocaleString("en-NG"), change: `${liveMetrics.businessAccounts.thisMonth} joined this month`, icon: "building" },
+      { label: "Invoices created", value: liveMetrics.invoicesCreated.value.toLocaleString("en-NG"), change: `${liveMetrics.invoicesCreated.thisMonth} created this month`, icon: "receipt" },
+      { label: "Payment volume", value: formatNaira(liveMetrics.paymentVolume.value), change: `${formatNaira(liveMetrics.paymentVolume.thisMonth)} this month`, icon: "arrow" },
+      { label: "Successful payments", value: `${Number(liveMetrics.successfulPayments.rate).toLocaleString("en-NG", { maximumFractionDigits: 1 })}%`, change: `${liveMetrics.successfulPayments.count} confirmed · ${liveMetrics.successfulPayments.failedCount} failed`, icon: "check" },
+    ] : [];
+    const activity = isDemoSession ? demoActivity : overview.data?.recentActivity || [];
+
     return (
       <>
-        <section className="admin-metrics" aria-label="Platform metrics">
-          {demoMetrics.map((metric) => (
+        {!isDemoSession && overviewLoading ? <EmptyAdminData copy="Loading live platform metrics…" />
+          : overview.error && !overview.data ? <p className="form-error" role="alert">{overview.error}</p>
+            : !isDemoSession && !overview.data ? <EmptyAdminData copy="No platform metrics are available yet." />
+              : <section className="admin-metrics" aria-label="Platform metrics">
+          {metrics.map((metric) => (
             <article className="admin-metric-card" key={metric.label}>
               <span className="admin-metric-icon"><AppIcon name={metric.icon} size={18} /></span>
               <span className="admin-metric-label">{metric.label}</span>
-              <strong>{isDemoSession ? metric.value : "—"}</strong>
-              <small>{isDemoSession ? metric.change : "Awaiting live data"}</small>
+              <strong>{metric.value}</strong>
+              <small>{metric.change}</small>
             </article>
           ))}
-        </section>
+        </section>}
 
         <section className="admin-activity">
-          <div className="admin-section-heading"><div><p className="admin-eyebrow">PLATFORM PULSE</p><h2>Recent activity</h2></div><span>{isDemoSession ? "Sample activity" : "No live feed"}</span></div>
-          {isDemoSession ? (
+          <div className="admin-section-heading"><div><p className="admin-eyebrow">PLATFORM PULSE</p><h2>Recent activity</h2></div><span>{isDemoSession ? "Sample activity" : "Live activity"}</span></div>
+          {!isDemoSession && overviewLoading ? (
+            <EmptyAdminData copy="Loading recent activity…" />
+          ) : isDemoSession || overview.data ? (
             <div className="admin-activity-list">
-              {demoActivity.map((item) => (
-                <article className="admin-activity-row" key={item.title}>
-                  <span className="admin-activity-mark"><AppIcon name={item.status === "Paid" ? "check" : "building"} size={16} /></span>
+              {activity.map((item) => (
+                <article className="admin-activity-row" key={item.id || item.title}>
+                  <span className="admin-activity-mark"><AppIcon name={item.kind === "payment" || item.status === "Paid" ? "check" : "building"} size={16} /></span>
                   <span className="admin-activity-copy"><strong>{item.title}</strong><small>{item.detail}</small></span>
                   <span className={`admin-activity-status admin-activity-status--${item.status.toLowerCase()}`}>{item.status}</span>
-                  <time>{item.time}</time>
+                  <time>{item.time || formatActivityTime(item.createdAt)}</time>
                 </article>
               ))}
+              {!activity.length && <EmptyAdminData copy="No recent platform activity." />}
             </div>
           ) : (
-            <EmptyAdminData copy="Admin activity is not connected yet." />
+            <EmptyAdminData copy={overview.error || "Platform activity is unavailable."} />
           )}
         </section>
       </>
@@ -135,22 +213,24 @@ export default function AdminDashboardPage() {
       <section className="admin-data-section">
         <div className="admin-data-toolbar">
           <label className="admin-search"><AppIcon name="search" size={16} /><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search businesses" aria-label="Search businesses" /></label>
-          <label className="admin-filter-label"><span className="visually-hidden">Filter businesses by status</span><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option>All statuses</option><option>Active</option><option>Review</option><option>Suspended</option></select></label>
+          <label className="admin-filter-label"><span className="visually-hidden">Filter businesses by payout setup</span><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option>All statuses</option>{isDemoSession ? <><option>Active</option><option>Review</option><option>Suspended</option></> : <><option>Verified</option><option>Not configured</option></>}</select></label>
         </div>
-        {isDemoSession ? (
-          <AdminTable headers={["Business", "Owner", "Location", "Status", "Joined"]}>
-            {visibleBusinesses.map((business) => (
-              <tr key={business.email}>
-                <td><strong>{business.name}</strong><small>{business.email}</small></td>
-                <td>{business.owner}</td>
-                <td>{business.location}</td>
-                <td><span className={`admin-table-status admin-table-status--${business.status.toLowerCase()}`}>{business.status}</span></td>
-                <td>{business.created}</td>
-              </tr>
-            ))}
-            {!visibleBusinesses.length && <tr><td className="admin-no-results" colSpan="5">No businesses match your search.</td></tr>}
-          </AdminTable>
-        ) : <EmptyAdminData copy="Business management will be available when the admin API is connected." />}
+        {!isDemoSession && businessesLoading ? <EmptyAdminData copy="Loading business accounts…" />
+          : !isDemoSession && businesses.error ? <p className="form-error" role="alert">{businesses.error}</p>
+            : !isDemoSession && !apiConfigured ? <EmptyAdminData copy="Connect the admin API to view business accounts." />
+              : <AdminTable headers={isDemoSession ? ["Business", "Owner", "Location", "Status", "Joined"] : ["Business", "Owner", "Contact", "Address", "Payout account", "Joined"]}>
+                {visibleBusinesses.map((business) => (
+                  <tr key={business.id || business.email}>
+                    <td><strong>{business.name}</strong><small>{business.email}</small></td>
+                    <td>{business.owner}</td>
+                    {!isDemoSession && <td>{business.phone || business.email}</td>}
+                    <td>{business.location || "—"}</td>
+                    <td><span className={`admin-table-status admin-table-status--${isDemoSession ? business.status.toLowerCase() : business.payoutStatus === "Verified" ? "success" : "pending"}`}>{isDemoSession ? business.status : business.payoutStatus}</span></td>
+                    <td>{isDemoSession ? business.created : formatJoinedDate(business.joinedAt)}</td>
+                  </tr>
+                ))}
+                {!visibleBusinesses.length && <tr><td className="admin-no-results" colSpan={isDemoSession ? "5" : "6"}>{businesses.error ? "Could not load business accounts." : "No businesses match your search."}</td></tr>}
+              </AdminTable>}
       </section>
     );
   }
@@ -184,14 +264,16 @@ export default function AdminDashboardPage() {
   }
 
   function renderOperations() {
+    const activeProvider = gatewaySettings?.activeProvider;
+    const providerConfigured = activeProvider && gatewaySettings?.providers?.[activeProvider];
     const services = [
-      { name: "Payments provider", detail: "Payment processing and settlement", status: isDemoSession ? "Demo mode" : "Not connected" },
-      { name: "Email delivery", detail: "Invoice and account notifications", status: "Not connected" },
-      { name: "Platform API", detail: "Admin data and business management", status: isDemoSession ? "Preview only" : "Not connected" },
+      { name: "Payments provider", detail: "Payment processing and settlement", status: isDemoSession ? "Preview only" : providerConfigured ? `${activeProvider} test mode` : "Configure a provider" },
+      { name: "Email delivery", detail: "Invoice and account notifications", status: "Not configured" },
+      { name: "Platform API", detail: "Admin data and business management", status: isDemoSession ? "Preview only" : apiConfigured ? "Connected" : "Not connected" },
     ];
     return (
       <>
-        <PaymentGatewaySettings />
+        <PaymentGatewaySettings onSettingsChange={setGatewaySettings} />
         <section className="admin-operations-grid" aria-label="Platform integrations">
           {services.map((service) => (
             <article className="admin-operation-card" key={service.name}>
@@ -200,8 +282,20 @@ export default function AdminDashboardPage() {
               <span className="admin-operation-status">{service.status}</span>
             </article>
           ))}
-          <p className="admin-operations-note">These indicators describe the current preview only. Configure integrations on the server before handling real payments or customer data.</p>
+          <p className="admin-operations-note">Payment credentials are stored by the backend. Email delivery is not integrated yet; payment transfers remain subject to provider balance and verification.</p>
         </section>
+      </>
+    );
+  }
+
+  function renderSupport() {
+    return (
+      <>
+        <div className="admin-data-toolbar admin-support-toolbar">
+          <label className="admin-search"><AppIcon name="search" size={16} /><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search support requests" aria-label="Search support requests" /></label>
+          <label className="admin-filter-label"><span className="visually-hidden">Filter support requests by status</span><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option>All statuses</option><option>Open</option><option>In progress</option><option>Resolved</option></select></label>
+        </div>
+        <AdminSupportInbox search={search} statusFilter={statusFilter} apiConfigured={apiConfigured} />
       </>
     );
   }
@@ -246,11 +340,12 @@ export default function AdminDashboardPage() {
             <time>{new Date().toLocaleDateString("en-NG", { weekday: "long", day: "numeric", month: "long" })}</time>
           </div>
 
-          <p className="admin-demo-notice">{isDemoSession ? "Preview data · Sample records only. No live platform activity or payment processing." : "Platform data will appear when the admin API is connected."}</p>
+          <p className={`admin-demo-notice ${apiConfigured && !isDemoSession ? "admin-demo-notice--connected" : ""}`}>{isDemoSession ? "Preview data · Sample records only. No live platform activity or payment processing." : apiConfigured ? "Admin API connected · Displaying live platform records." : "Platform data will appear when the admin API is connected."}</p>
 
           {section === "overview" && renderOverview()}
           {section === "businesses" && renderBusinesses()}
           {section === "payments" && renderPayments()}
+          {section === "support" && renderSupport()}
           {section === "operations" && renderOperations()}
 
           {logoutError && <p className="form-error" role="alert">{logoutError}</p>}

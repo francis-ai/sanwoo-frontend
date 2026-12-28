@@ -7,7 +7,7 @@ const emptySettings = {
   providers: { paystack: false, flutterwave: false },
 };
 
-export default function PaymentGatewaySettings() {
+export default function PaymentGatewaySettings({ onSettingsChange }) {
   const { apiConfigured } = useAuth();
   const [settings, setSettings] = useState(emptySettings);
   const [secretKey, setSecretKey] = useState("");
@@ -22,7 +22,12 @@ export default function PaymentGatewaySettings() {
     let active = true;
     adminApi.paymentSettings()
       .then((result) => {
-        if (active && result.activeProvider) setSettings(result);
+        if (!active) return;
+        const normalized = result.activeProvider
+          ? result
+          : { ...emptySettings, providers: result.providers || emptySettings.providers };
+        setSettings(normalized);
+        onSettingsChange?.(result);
       })
       .catch((loadError) => {
         if (active) setError(loadError.message);
@@ -31,7 +36,7 @@ export default function PaymentGatewaySettings() {
         if (active) setLoading(false);
       });
     return () => { active = false; };
-  }, [apiConfigured]);
+  }, [apiConfigured, onSettingsChange]);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -46,6 +51,7 @@ export default function PaymentGatewaySettings() {
         },
       });
       setSettings(saved);
+      onSettingsChange?.(saved);
       setSecretKey("");
       setWebhookSecret("");
       setNotice("Test gateway settings saved securely.");
@@ -93,6 +99,9 @@ export default function PaymentGatewaySettings() {
               <input type="password" autoComplete="new-password" value={webhookSecret} onChange={(event) => setWebhookSecret(event.target.value)} placeholder="Flutterwave webhook secret hash" disabled={saving} />
             </label>
           )}
+          <p className="admin-gateway-message">
+            Set the {settings.activeProvider === "paystack" ? "Paystack" : "Flutterwave"} sandbox webhook URL to your API origin plus <code>/webhooks/{settings.activeProvider}</code>. For local testing, use the HTTPS forwarding address from ngrok.
+          </p>
           {error && <p className="form-error" role="alert">{error}</p>}
           {notice && <p className="admin-gateway-success" role="status">{notice}</p>}
           <button type="submit" className="app-button app-button--primary" disabled={saving}>{saving ? "Saving…" : "Save gateway settings"}</button>

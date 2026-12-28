@@ -158,6 +158,19 @@
   overflow-wrap: anywhere;
 }
 
+.public-payment-receipt-link {
+  width: fit-content;
+  margin-top: 16px;
+  color: #17794a;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.public-payment-receipt-link:hover {
+  text-decoration: underline;
+}
+
 .public-payment-back {
   width: fit-content;
   margin-top: 24px;

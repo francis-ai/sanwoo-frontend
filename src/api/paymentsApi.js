@@ -16,4 +16,7 @@ export const paymentsApi = {
       body: JSON.stringify({ reference, transactionId }),
     }), "payment verification");
   },
+  async receipt(reference) {
+    return unwrapResource(await apiRequest(`/public/receipts/${encodeURIComponent(reference)}`), "payment receipt");
+  },
 };

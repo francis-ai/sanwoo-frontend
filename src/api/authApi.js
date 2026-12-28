@@ -16,6 +16,30 @@ export const authApi = {
       body: JSON.stringify(details),
     }), "sign-up");
   },
+  async resendVerification(email) {
+    return unwrapResource(await apiRequest("/auth/resend-verification", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    }), "verification email");
+  },
+  async verifyEmail(token) {
+    return unwrapResource(await apiRequest("/auth/verify-email", {
+      method: "POST",
+      body: JSON.stringify({ token }),
+    }), "email verification");
+  },
+  async requestPasswordReset(email) {
+    return unwrapResource(await apiRequest("/auth/forgot-password", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    }), "password reset");
+  },
+  async resetPassword(token, password) {
+    return unwrapResource(await apiRequest("/auth/reset-password", {
+      method: "POST",
+      body: JSON.stringify({ token, password }),
+    }), "password reset");
+  },
   async loginWithGoogle(credential) {
     return unwrapResource(await apiRequest("/auth/google", {
       method: "POST",

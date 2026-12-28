@@ -1,6 +1,12 @@
 import { apiRequest, unwrapList, unwrapResource } from "./client.js";
 
 export const adminApi = {
+  async summary() {
+    return unwrapResource(await apiRequest("/admin/summary"), "admin summary");
+  },
+  async businesses() {
+    return unwrapList(await apiRequest("/admin/businesses"), "businesses");
+  },
   async paymentSettings() {
     return unwrapResource(await apiRequest("/admin/payment-settings"), "payment settings");
   },
@@ -18,5 +24,20 @@ export const adminApi = {
       method: "POST",
       body: JSON.stringify({}),
     }), "payout retry");
+  },
+  async supportTickets() {
+    return unwrapList(await apiRequest("/admin/support/tickets"), "support tickets");
+  },
+  async updateSupportTicket(ticketId, status) {
+    return unwrapResource(await apiRequest(`/admin/support/tickets/${encodeURIComponent(ticketId)}`, {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    }), "support ticket");
+  },
+  async replyToSupportTicket(ticketId, message) {
+    return unwrapResource(await apiRequest(`/admin/support/tickets/${encodeURIComponent(ticketId)}/replies`, {
+      method: "POST",
+      body: JSON.stringify({ message }),
+    }), "support reply");
   },
 };

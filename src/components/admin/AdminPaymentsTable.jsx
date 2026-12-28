@@ -66,6 +66,7 @@ export default function AdminPaymentsTable({ search, statusFilter, apiConfigured
                 <td><span className={`admin-table-status admin-table-status--${payment.chargeStatus}`}>{payment.chargeStatus}</span></td>
                 <td>
                   <span className={`admin-table-status admin-table-status--${payment.payoutStatus}`}>{payment.payoutStatus.replace("_", " ")}</span>
+                  {payment.payoutReference && <small className="admin-payout-reference">Ref: {payment.payoutReference}</small>}
                   {payment.payoutStatus === "failed" && (
                     <button className="admin-retry-payout" type="button" onClick={() => retryPayout(payment.id)} disabled={retryingId === payment.id}>
                       {retryingId === payment.id ? "Retrying…" : <><AppIcon name="arrow" size={12} /> Retry</>}

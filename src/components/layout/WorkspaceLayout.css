@@ -1704,6 +1704,198 @@
   font-size: 9px;
 }
 
+.support-request-form {
+  display: grid;
+  gap: 13px;
+}
+
+.support-request-form .panel-copy {
+  margin: 0;
+}
+
+.support-request-form .field-label select,
+.support-request-form .field-label textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #dfe8e1;
+  border-radius: 5px;
+  color: #31483b;
+  background: #fff;
+  font: inherit;
+  font-size: 10px;
+}
+
+.support-request-form .field-label select {
+  min-height: 38px;
+}
+
+.support-request-form .field-label textarea {
+  min-height: 110px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.support-request-form .field-label select:focus,
+.support-request-form .field-label textarea:focus {
+  border-color: #6da582;
+  outline: 2px solid rgba(109, 165, 130, .2);
+}
+
+.support-request-form .app-button {
+  width: fit-content;
+}
+
+.support-notice {
+  margin: 0;
+  color: #286344;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.support-history-panel {
+  margin-top: 16px;
+}
+
+.support-ticket-list {
+  display: grid;
+  gap: 10px;
+}
+
+.support-ticket-card {
+  padding: 13px;
+  border: 1px solid #e8eee8;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.support-ticket-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.support-ticket-heading > div {
+  display: grid;
+  gap: 5px;
+}
+
+.support-ticket-heading strong {
+  color: #31483b;
+  font-size: 11px;
+}
+
+.support-ticket-heading small,
+.support-ticket-updated {
+  color: #839087;
+  font-size: 9px;
+}
+
+.support-ticket-card > p {
+  margin: 12px 0 8px;
+  color: #5b6d61;
+  font-size: 10px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.support-conversation {
+  margin-top: 12px;
+  border-top: 1px solid #edf1ed;
+}
+
+.support-conversation > summary {
+  padding: 10px 0 2px;
+  color: #17794a;
+  cursor: pointer;
+  font-size: 9px;
+  font-weight: 650;
+}
+
+.support-conversation-messages {
+  margin-top: 10px;
+  display: grid;
+  gap: 8px;
+}
+
+.support-conversation-message {
+  padding: 10px;
+  border-radius: 5px;
+  color: #506257;
+  background: #f5f8f4;
+  font-size: 9px;
+}
+
+.support-conversation-message--admin {
+  background: #edf6ef;
+}
+
+.support-conversation-message > strong {
+  color: #31483b;
+}
+
+.support-conversation-message > time {
+  margin-left: 9px;
+  color: #839087;
+  font-size: 8px;
+}
+
+.support-conversation-message > p {
+  margin: 7px 0 0;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.support-conversation-message > small {
+  margin-top: 5px;
+  display: block;
+  color: #839087;
+  font-size: 8px;
+}
+
+.support-reply-form {
+  margin-top: 11px;
+  display: grid;
+  gap: 8px;
+}
+
+.support-reply-form .field-label textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #dfe8e1;
+  border-radius: 5px;
+  color: #31483b;
+  background: #fff;
+  font: inherit;
+  font-size: 10px;
+  resize: vertical;
+}
+
+.support-reply-form .app-button {
+  width: fit-content;
+}
+
+.support-ticket-status {
+  padding: 4px 8px;
+  border-radius: 12px;
+  display: inline-block;
+  color: #785f23;
+  background: #fff6dd;
+  font-size: 8px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.support-ticket-status--in_progress {
+  color: #315d79;
+  background: #eaf3f8;
+}
+
+.support-ticket-status--resolved {
+  color: #20694b;
+  background: #e4f3e8;
+}
+
 .app-toast {
   max-width: calc(100vw - 32px);
   padding: 11px 15px;
@@ -2085,6 +2277,85 @@
 
 .login-workspace-link--receipt {
   margin-top: 13px;
+}
+
+.auth-forgot-link {
+  justify-self: end;
+  margin-top: -9px;
+  color: #17794a;
+  font-size: 10px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.auth-forgot-link:hover,
+.auth-confirmation a:hover {
+  text-decoration: underline;
+}
+
+.auth-form-success {
+  margin: 10px 0 0;
+  color: #176345;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.auth-confirmation,
+.auth-verification-prompt {
+  margin-top: 20px;
+  display: grid;
+  gap: 12px;
+  color: #77857b;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.auth-confirmation p,
+.auth-verification-prompt p,
+.auth-resend-form > p {
+  margin: 0;
+}
+
+.auth-confirmation a {
+  color: #17794a;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.auth-inline-button {
+  width: fit-content;
+  padding: 0;
+  border: 0;
+  color: #17794a;
+  background: transparent;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.auth-inline-button:disabled {
+  cursor: wait;
+  opacity: .65;
+}
+
+.auth-resend-form {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid #e8eee9;
+  display: grid;
+  gap: 12px;
+  color: #77857b;
+  font-size: 11px;
+}
+
+.auth-resend-form form {
+  margin-top: 0;
+}
+
+.account-action-card .login-submit {
+  margin-top: 0;
 }
 
 .signup-card {
