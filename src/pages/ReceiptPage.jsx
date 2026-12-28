@@ -17,6 +17,7 @@ function sampleReceipt(invoice) {
     logoDataUrl: null,
     brandColor: defaultBrandColor,
     customer: invoice.customer,
+    note: invoice.note || "",
     items: [{
       description: invoice.item,
       quantity: 1,
@@ -114,6 +115,8 @@ export default function ReceiptPage() {
                 ? "This is an example receipt. No real payment was made."
                 : `Paid to ${receipt.businessName}.`}
             </p>
+
+            {receipt.note && <p className="receipt-invoice-note"><strong>Invoice note</strong>{receipt.note}</p>}
 
             <div className="receipt-items" aria-label="Invoice items">
               {(Array.isArray(receipt.items) ? receipt.items : []).map((item, index) => (

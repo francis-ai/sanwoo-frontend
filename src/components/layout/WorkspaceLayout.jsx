@@ -119,6 +119,9 @@ export default function WorkspaceLayout({ localData = false }) {
                   {item.id === "notifications" && <span className="mobile-more__unread">2</span>}
                 </NavLink>
               ))}
+              {(user || !localData) && (
+                <button type="button" className="mobile-more__link mobile-more__signout" onClick={handleLogout}>Sign out</button>
+              )}
             </nav>
           )}
           <button type="button" className={`mobile-nav-link mobile-more__trigger ${["settings", "notifications", "support"].includes(currentPage) ? "is-active" : ""}`} aria-expanded={moreOpenForPath === pathname} aria-controls="mobile-more-menu" aria-haspopup="true" onClick={() => setMoreOpenForPath(moreOpenForPath === pathname ? null : pathname)}>

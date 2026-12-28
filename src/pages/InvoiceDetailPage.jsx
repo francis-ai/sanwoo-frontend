@@ -9,6 +9,18 @@ import TimelineRow from "../components/invoices/TimelineRow.jsx";
 import EmptyState from "../components/ui/EmptyState.jsx";
 import { formatNaira } from "../utils/formatCurrency.js";
 
+function formatPaymentDate(value) {
+  if (!value) return "Not available";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "Not available"
+    : date.toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" });
+}
+
+function paymentStatusLabel(status) {
+  return ({ success: "Successful", pending: "Pending", initializing: "Starting", failed: "Failed" })[status] || status;
+}
+
 export default function InvoiceDetailPage() {
   const { invoiceId } = useParams();
   const navigate = useNavigate();
@@ -54,6 +66,26 @@ export default function InvoiceDetailPage() {
               </div>
             ))}
             <div className="invoice-total-line"><strong>Total due</strong><strong>{formatNaira(invoice.amount)}</strong></div>
+          </Panel>
+          {invoice.note && <Panel title="Note to customer" className="invoice-note-panel"><p>{invoice.note}</p></Panel>}
+          <Panel title="Payment history" className="invoice-payment-history">
+            {invoice.payments?.length ? invoice.payments.map((payment) => (
+              <article className="invoice-payment-entry" key={payment.reference}>
+                <header>
+                  <strong>{payment.provider === "paystack" ? "Paystack" : payment.provider === "flutterwave" ? "Flutterwave" : payment.provider}</strong>
+                  <span className={`payment-detail-status payment-detail-status--${payment.chargeStatus}`}>{paymentStatusLabel(payment.chargeStatus)}</span>
+                </header>
+                <dl>
+                  <div><dt>Payment reference</dt><dd>{payment.reference}</dd></div>
+                  {payment.providerTransactionId && <div><dt>Provider transaction</dt><dd>{payment.providerTransactionId}</dd></div>}
+                  <div><dt>Started</dt><dd>{formatPaymentDate(payment.createdAt)}</dd></div>
+                  {payment.verifiedAt && <div><dt>Confirmed</dt><dd>{formatPaymentDate(payment.verifiedAt)}</dd></div>}
+                  <div><dt>Payout</dt><dd>{paymentStatusLabel(payment.payoutStatus)}</dd></div>
+                  {payment.payoutReference && <div><dt>Payout reference</dt><dd>{payment.payoutReference}</dd></div>}
+                  {payment.payoutMessage && <div><dt>Payout update</dt><dd>{payment.payoutMessage}</dd></div>}
+                </dl>
+              </article>
+            )) : <p className="invoice-payment-empty">No payment attempt has been recorded for this invoice yet.</p>}
           </Panel>
           <div className="detail-actions">
             <button type="button" className="app-button app-button--primary" onClick={() => notify("WhatsApp reminders aren’t connected yet.")}>Send WhatsApp reminder</button>

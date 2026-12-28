@@ -66,6 +66,8 @@ export function WorkspaceDataProvider({ mode, children }) {
         id: `INV-${1049 + invoices.length - demoInvoices.length}`,
         status: "Pending",
         date: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short" }),
+        createdAt: new Date().toISOString(),
+        payments: [],
         paymentLink: `https://sanwoo.ng/invoice/INV-${1049 + invoices.length - demoInvoices.length}`,
       };
       setInvoices((current) => [invoice, ...current]);

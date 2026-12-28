@@ -85,6 +85,7 @@ export default function AdminDashboardPage() {
   const [section, setSection] = useState("overview");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All statuses");
+  const [selectedDemoPayment, setSelectedDemoPayment] = useState(null);
   const [overview, setOverview] = useState({ data: null, error: "" });
   const [businesses, setBusinesses] = useState({ data: [], error: "", loaded: false });
   const [gatewaySettings, setGatewaySettings] = useState(null);
@@ -243,19 +244,39 @@ export default function AdminDashboardPage() {
           <label className="admin-filter-label"><span className="visually-hidden">Filter payments by status</span><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option>All statuses</option><option>Paid</option><option>Pending</option><option>Failed</option></select></label>
         </div>
         {isDemoSession ? (
-          <AdminTable headers={["Reference", "Business", "Customer", "Amount", "Status", "Date"]}>
-            {visiblePayments.map((payment) => (
-              <tr key={payment.reference}>
-                <td><strong>{payment.reference}</strong></td>
-                <td>{payment.business}</td>
-                <td>{payment.customer}</td>
-                <td><strong>{payment.amount}</strong></td>
-                <td><span className={`admin-table-status admin-table-status--${payment.status.toLowerCase()}`}>{payment.status}</span></td>
-                <td>{payment.date}</td>
-              </tr>
-            ))}
-            {!visiblePayments.length && <tr><td className="admin-no-results" colSpan="6">No payments match your search.</td></tr>}
-          </AdminTable>
+          <>
+            <AdminTable headers={["Reference", "Business", "Customer", "Amount", "Status", "Date"]}>
+              {visiblePayments.map((payment) => (
+                <tr key={payment.reference}>
+                  <td><button className="admin-payment-reference" type="button" onClick={() => setSelectedDemoPayment(payment)}>{payment.reference}</button></td>
+                  <td>{payment.business}</td>
+                  <td>{payment.customer}</td>
+                  <td><strong>{payment.amount}</strong></td>
+                  <td><span className={`admin-table-status admin-table-status--${payment.status.toLowerCase()}`}>{payment.status}</span></td>
+                  <td>{payment.date}</td>
+                </tr>
+              ))}
+              {!visiblePayments.length && <tr><td className="admin-no-results" colSpan="6">No payments match your search.</td></tr>}
+            </AdminTable>
+            {selectedDemoPayment && (
+              <div className="admin-payment-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedDemoPayment(null); }}>
+                <section className="admin-payment-modal" role="dialog" aria-modal="true" aria-labelledby="admin-demo-payment-detail-title">
+                  <header>
+                    <div><p className="admin-eyebrow">SAMPLE PAYMENT DETAIL</p><h2 id="admin-demo-payment-detail-title">{selectedDemoPayment.reference}</h2></div>
+                    <button type="button" className="admin-payment-modal__close" aria-label="Close payment details" onClick={() => setSelectedDemoPayment(null)}>×</button>
+                  </header>
+                  <div className="admin-payment-modal__status"><span className={`admin-table-status admin-table-status--${selectedDemoPayment.status.toLowerCase()}`}>{selectedDemoPayment.status}</span></div>
+                  <dl className="admin-payment-details">
+                    <div><dt>Amount</dt><dd>{selectedDemoPayment.amount}</dd></div>
+                    <div><dt>Business</dt><dd>{selectedDemoPayment.business}</dd></div>
+                    <div><dt>Customer</dt><dd>{selectedDemoPayment.customer}</dd></div>
+                    <div><dt>Payment reference</dt><dd>{selectedDemoPayment.reference}</dd></div>
+                    <div><dt>Recorded</dt><dd>{selectedDemoPayment.date}</dd></div>
+                  </dl>
+                </section>
+              </div>
+            )}
+          </>
         ) : (
           <AdminPaymentsTable search={search} statusFilter={statusFilter} apiConfigured={apiConfigured} />
         )}

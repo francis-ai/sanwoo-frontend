@@ -11,6 +11,12 @@ function validateInvoice(invoice) {
   if (invoice.items !== undefined && !Array.isArray(invoice.items)) {
     throw new ApiError("Invoice items must be a list.");
   }
+  if (invoice.note !== undefined && typeof invoice.note !== "string") {
+    throw new ApiError("An invoice note must be text.");
+  }
+  if (invoice.payments !== undefined && !Array.isArray(invoice.payments)) {
+    throw new ApiError("Invoice payments must be a list.");
+  }
   const items = invoice.items?.map((item) => {
     const quantity = Number(item.quantity);
     const unitPrice = Number(item.unitPrice);
@@ -20,7 +26,13 @@ function validateInvoice(invoice) {
     }
     return { ...item, quantity, unitPrice, total };
   });
-  return { ...invoice, amount: Number(invoice.amount), ...(items ? { items } : {}) };
+  return {
+    ...invoice,
+    amount: Number(invoice.amount),
+    ...(items ? { items } : {}),
+    ...(invoice.note === undefined ? {} : { note: invoice.note }),
+    ...(invoice.payments === undefined ? {} : { payments: invoice.payments }),
+  };
 }
 
 export const invoiceApi = {

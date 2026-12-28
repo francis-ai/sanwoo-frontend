@@ -69,6 +69,7 @@ export function PayInvoicePage() {
                 </div>
               ))}
             </div>
+            {invoice.note && <p className="public-payment-note"><strong>Note from the business</strong>{invoice.note}</p>}
             <p className="public-payment-email">Receipt will be sent to {invoice.email}</p>
             {invoice.status === "Paid" ? (
               <p className="public-payment-success" role="status">This invoice has already been paid.</p>

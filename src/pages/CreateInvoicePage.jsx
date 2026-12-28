@@ -21,10 +21,13 @@ function dateAfterDays(days) {
 export default function CreateInvoicePage() {
   const navigate = useNavigate();
   const { basePath, localData } = useOutletContext();
-  const { createInvoice, businessSettings } = useWorkspaceData();
+  const { createInvoice, businessSettings, customers } = useWorkspaceData();
+  const [customerMode, setCustomerMode] = useState(customers.length ? "existing" : "new");
+  const [selectedCustomerEmail, setSelectedCustomerEmail] = useState("");
   const [form, setForm] = useState(() => ({
     customer: "",
     email: "",
+    note: "",
     dueDate: dateAfterDays(businessSettings.defaultDueDays),
   }));
   const [items, setItems] = useState([createInvoiceItem(1)]);
@@ -41,6 +44,7 @@ export default function CreateInvoicePage() {
     const unitPrice = Number(item.unitPrice);
     return sum + (Number.isFinite(quantity) && Number.isFinite(unitPrice) ? quantity * unitPrice : 0);
   }, 0);
+  const selectedCustomer = customers.find((customer) => customer.email === selectedCustomerEmail);
 
   function addItem() {
     setItems((current) => [...current, createInvoiceItem(nextItemId)]);
@@ -62,9 +66,13 @@ export default function CreateInvoicePage() {
         unitPrice: Number(item.unitPrice),
         total: Number(item.quantity) * Number(item.unitPrice),
       }));
+      const customer = customerMode === "existing" ? selectedCustomer?.name : form.customer.trim();
+      const email = customerMode === "existing" ? selectedCustomer?.email : form.email.trim();
+      if (!customer || !email) throw new Error("Choose a saved customer or enter the new customer’s details.");
       const invoice = await createInvoice({
-        customer: form.customer.trim(),
-        email: form.email.trim(),
+        customer,
+        email,
+        note: form.note.trim(),
         item: invoiceItems.map((item) => item.description).join(", "),
         items: invoiceItems,
         amount: total,
@@ -88,8 +96,23 @@ export default function CreateInvoicePage() {
         <div className="create-form-stack">
           <Panel title="Customer" className="form-panel">
             <p className="panel-copy">The invoice will be addressed to this customer.</p>
-            <label className="field-label">Customer name<input required autoComplete="name" value={form.customer} onChange={update("customer")} placeholder="Customer name or business" /></label>
-            <label className="field-label">Email address<input required type="email" autoComplete="email" value={form.email} onChange={update("email")} placeholder="Email address" /></label>
+            <div className="customer-mode-tabs" role="group" aria-label="Choose invoice customer">
+              <button type="button" className={customerMode === "existing" ? "is-selected" : ""} onClick={() => setCustomerMode("existing")} disabled={!customers.length}>Existing customer</button>
+              <button type="button" className={customerMode === "new" ? "is-selected" : ""} onClick={() => setCustomerMode("new")}>New customer</button>
+            </div>
+            {customerMode === "existing" ? (
+              <label className="field-label">Choose customer
+                <select required value={selectedCustomerEmail} onChange={(event) => setSelectedCustomerEmail(event.target.value)}>
+                  <option value="">Select a saved customer</option>
+                  {customers.map((customer) => <option value={customer.email} key={customer.email}>{customer.name} · {customer.email}</option>)}
+                </select>
+              </label>
+            ) : (
+              <>
+                <label className="field-label">Customer name<input required autoComplete="name" value={form.customer} onChange={update("customer")} placeholder="Customer name or business" /></label>
+                <label className="field-label">Email address<input required type="email" autoComplete="email" value={form.email} onChange={update("email")} placeholder="Email address" /></label>
+              </>
+            )}
           </Panel>
           <Panel title="Invoice total" className="form-panel total-panel">
             <div className="invoice-total-line"><span>Subtotal</span><strong>{formatNaira(total)}</strong></div>
@@ -117,6 +140,7 @@ export default function CreateInvoicePage() {
             </div>
             <button type="button" className="app-button app-button--outline add-invoice-item" onClick={addItem}><AppIcon name="plus" size={15} /> Add another item</button>
             <label className="field-label">Due date<input required type="date" value={form.dueDate} onChange={update("dueDate")} /></label>
+            <label className="field-label"><span className="field-label__heading">Note to customer <span className="field-optional">Optional</span></span><textarea rows="4" maxLength="2000" value={form.note} onChange={update("note")} placeholder="Add payment instructions, delivery details, or a thank-you note." /></label>
           </Panel>
           {error && <p className="form-error" role="alert">{error}</p>}
           {localData && <p className="demo-note">Changes are stored only in this browser session. No payment is processed.</p>}

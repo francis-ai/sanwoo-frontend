@@ -3,7 +3,6 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import WorkspaceLayout from "../components/layout/WorkspaceLayout.jsx";
 import { WorkspaceDataProvider } from "../context/WorkspaceDataContext.jsx";
 import { useAuth } from "../context/useAuth.js";
-import AdminDashboardPage from "../pages/AdminDashboardPage.jsx";
 import CreateInvoicePage from "../pages/CreateInvoicePage.jsx";
 import CustomersPage from "../pages/CustomersPage.jsx";
 import DashboardPage from "../pages/DashboardPage.jsx";
@@ -25,6 +24,7 @@ const ForgotPasswordPage = lazy(() => import("../pages/ForgotPasswordPage.jsx"))
 const ResetPasswordPage = lazy(() => import("../pages/ResetPasswordPage.jsx"));
 const VerifyEmailPage = lazy(() => import("../pages/VerifyEmailPage.jsx"));
 const ReceiptPage = lazy(() => import("../pages/ReceiptPage.jsx"));
+const AdminDashboardPage = lazy(() => import("../pages/AdminDashboardPage.jsx"));
 
 function LocalWorkspace() {
   const { apiConfigured, user } = useAuth();
