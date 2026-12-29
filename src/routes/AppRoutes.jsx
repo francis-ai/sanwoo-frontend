@@ -57,6 +57,8 @@ const authenticatedRoutes = (
   </>
 );
 
+// This is a test
+
 export default function AppRoutes() {
   return (
     <Suspense fallback={<main className="route-state" role="status">Loading account tools…</main>}>
