@@ -3,7 +3,6 @@ import { Link, Navigate, useNavigate } from "react-router-dom";
 import AuthLayout from "../components/auth/AuthLayout.jsx";
 import GoogleSignInButton from "../components/auth/GoogleSignInButton.jsx";
 import AppIcon from "../components/ui/AppIcon.jsx";
-import BrandLogo from "../components/ui/BrandLogo.jsx";
 import { authApi } from "../api/authApi.js";
 import { useAuth } from "../context/useAuth.js";
 import { getRoleDashboardPath } from "../utils/roleRoutes.js";
@@ -95,12 +94,9 @@ export default function SignupPage() {
   }
 
   return (
-    <AuthLayout title={<>Build your business.<br />We’ll help with the details.</>} description="Set up your workspace to create invoices, share payment links, and follow every payment.">
+    <AuthLayout compact title="Grow your business, simply." description="Invoices and payments, together.">
       <section className="login-card signup-card">
-        <Link className="login-brand" to="/" aria-label="Sanwoo home"><BrandLogo className="login-brand__logo" alt="" /></Link>
-        <p className="app-eyebrow">GET STARTED</p>
-        <h1>Create your account</h1>
-        <p className="auth-form-copy">A few details to get your business workspace ready.</p>
+        <h1>Create account</h1>
         {verificationEmail ? (
           <div className="auth-confirmation">
             <p className="auth-form-success" role="status">{successMessage}</p>
@@ -140,12 +136,11 @@ export default function SignupPage() {
         {!apiConfigured && <p className="auth-preview-note">{demoModeEnabled ? "Preview sign-up · New accounts stay in this browser session." : "Account creation is unavailable until your account service is connected."}</p>}
         {!verificationEmail && apiConfigured && import.meta.env.VITE_GOOGLE_CLIENT_ID && (
           <>
-            <div className="auth-divider"><span>or sign up with</span></div>
+            <div className="auth-divider"><span>or</span></div>
             <GoogleSignInButton label="signup_with" onCredential={handleGoogleCredential} onError={(googleError) => setError(googleError.message)} disabled={submitting || googleSubmitting} />
           </>
         )}
         <p className="login-workspace-link">Already have an account? <Link to="/login">Sign in</Link></p>
-        <p className="signup-role-note">Business accounts are created as business owners. Admin access is provisioned separately.</p>
       </section>
     </AuthLayout>
   );

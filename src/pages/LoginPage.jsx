@@ -3,7 +3,6 @@ import { Link, Navigate, useNavigate } from "react-router-dom";
 import AuthLayout from "../components/auth/AuthLayout.jsx";
 import GoogleSignInButton from "../components/auth/GoogleSignInButton.jsx";
 import AppIcon from "../components/ui/AppIcon.jsx";
-import BrandLogo from "../components/ui/BrandLogo.jsx";
 import { authApi } from "../api/authApi.js";
 import { useAuth } from "../context/useAuth.js";
 import { getRoleDashboardPath } from "../utils/roleRoutes.js";
@@ -77,12 +76,9 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthLayout title={<>Make getting paid<br />feel simpler.</>} description="Keep the everyday details of your business moving, all in one thoughtful workspace.">
+    <AuthLayout compact title="A clearer way to get paid." description="Invoices and payments, together.">
       <section className="login-card">
-        <Link className="login-brand" to="/" aria-label="Sanwoo home"><BrandLogo className="login-brand__logo" alt="" /></Link>
-        <p className="app-eyebrow">WELCOME BACK</p>
-        <h1>Welcome back</h1>
-        <p className="auth-form-copy">Sign in to continue to your Sanwoo workspace.</p>
+        <h1>Sign in</h1>
         <form onSubmit={handleSubmit}>
           <label className="field-label">Email address<input required type="email" autoComplete="email" value={credentials.email} disabled={submitting} onChange={(event) => setCredentials((current) => ({ ...current, email: event.target.value }))} placeholder="you@business.com" /></label>
           <label className="field-label">Password
@@ -107,12 +103,11 @@ export default function LoginPage() {
         {!apiConfigured && <p className="auth-preview-note">{demoModeEnabled ? "Preview sign-in · Use your configured sample account." : "Sign-in is unavailable until your account service is connected."}</p>}
         {apiConfigured && import.meta.env.VITE_GOOGLE_CLIENT_ID && (
           <>
-            <div className="auth-divider"><span>or continue with</span></div>
+            <div className="auth-divider"><span>or</span></div>
             <GoogleSignInButton onCredential={handleGoogleCredential} onError={(googleError) => setError(googleError.message)} disabled={submitting || googleSubmitting} />
           </>
         )}
         <p className="login-workspace-link">New to Sanwoo? <Link to="/signup">Create an account</Link></p>
-        <p className="login-workspace-link login-workspace-link--receipt">See a completed payment? <Link to="/receipt/INV-1047">View sample receipt</Link></p>
       </section>
     </AuthLayout>
   );
