@@ -5,6 +5,7 @@ import { useAuth } from "../context/useAuth.js";
 import AppIcon from "../components/ui/AppIcon.jsx";
 import BrandLogo from "../components/ui/BrandLogo.jsx";
 import AdminPaymentsTable from "../components/admin/AdminPaymentsTable.jsx";
+import AdminActivityLogs from "../components/admin/AdminActivityLogs.jsx";
 import AdminSupportInbox from "../components/admin/AdminSupportInbox.jsx";
 import PaymentGatewaySettings from "../components/admin/PaymentGatewaySettings.jsx";
 import { formatNaira } from "../utils/formatCurrency.js";
@@ -43,6 +44,67 @@ const sections = [
   { id: "support", label: "Support inbox", icon: "help" },
   { id: "operations", label: "Operations", icon: "settings" },
 ];
+
+const activitySections = [
+  { id: "activity-business", category: "business", label: "Business users" },
+  { id: "activity-payer", category: "payer", label: "Payers" },
+  { id: "activity-admin", category: "admin", label: "Admins" },
+];
+
+function AdminCharts({ charts }) {
+  if (!charts) return null;
+  const activityRows = charts.activityByDay || [];
+  const paymentRows = charts.paymentVolumeByDay || [];
+  const maxActivity = Math.max(1, ...activityRows.map((row) => row.business + row.payer + row.admin));
+  const maxVolume = Math.max(1, ...paymentRows.map((row) => Number(row.amount) || 0));
+  const dayLabel = (value) => new Date(`${value}T00:00:00`).toLocaleDateString("en-NG", { weekday: "short" });
+
+  return (
+    <section className="admin-charts" aria-label="Platform activity charts">
+      <article className="admin-chart-card">
+        <header><div><p className="admin-eyebrow">LAST 7 DAYS</p><h2>Activity by account</h2></div></header>
+        <div className="admin-chart-legend">
+          <span><i className="admin-chart-legend__business" />Businesses</span>
+          <span><i className="admin-chart-legend__payer" />Payers</span>
+          <span><i className="admin-chart-legend__admin" />Admins</span>
+        </div>
+        <div className="admin-chart-bars" role="img" aria-label="Daily business, payer, and admin request counts">
+          {activityRows.map((row) => {
+            const total = row.business + row.payer + row.admin;
+            const height = total ? Math.max(4, (total / maxActivity) * 100) : 2;
+            return (
+              <div className="admin-chart-column" key={row.date} aria-label={`${dayLabel(row.date)}: ${row.business} business, ${row.payer} payer, ${row.admin} admin`}>
+                <div className="admin-chart-column__bar" style={{ height: `${height}%` }}>
+                  {row.admin > 0 && <i className="admin-chart-segment admin-chart-segment--admin" style={{ flexGrow: row.admin }} />}
+                  {row.payer > 0 && <i className="admin-chart-segment admin-chart-segment--payer" style={{ flexGrow: row.payer }} />}
+                  {row.business > 0 && <i className="admin-chart-segment admin-chart-segment--business" style={{ flexGrow: row.business }} />}
+                </div>
+                <small>{dayLabel(row.date)}</small>
+              </div>
+            );
+          })}
+          {!activityRows.length && <span className="admin-chart-empty">No activity data yet.</span>}
+        </div>
+      </article>
+      <article className="admin-chart-card">
+        <header><div><p className="admin-eyebrow">LAST 7 DAYS</p><h2>Successful payments</h2></div></header>
+        <div className="admin-chart-bars admin-chart-bars--volume" role="img" aria-label="Successful payment totals by day">
+          {paymentRows.map((row) => {
+            const amount = Number(row.amount) || 0;
+            const height = amount ? Math.max(4, (amount / maxVolume) * 100) : 2;
+            return (
+              <div className="admin-chart-column" key={row.date} aria-label={`${dayLabel(row.date)}: ${formatNaira(amount)} from ${row.count} payments`}>
+                <div className="admin-chart-column__bar"><i className="admin-chart-volume-bar" style={{ height: `${height}%` }} /></div>
+                <small>{dayLabel(row.date)}</small>
+              </div>
+            );
+          })}
+          {!paymentRows.length && <span className="admin-chart-empty">No successful payments yet.</span>}
+        </div>
+      </article>
+    </section>
+  );
+}
 
 function AdminTable({ headers, children }) {
   return (
@@ -161,6 +223,26 @@ export default function AdminDashboardPage() {
 
   function renderOverview() {
     const liveMetrics = overview.data?.metrics;
+    const charts = isDemoSession ? {
+      activityByDay: [
+        { date: "2026-12-22", business: 4, payer: 8, admin: 2 },
+        { date: "2026-12-23", business: 5, payer: 11, admin: 2 },
+        { date: "2026-12-24", business: 3, payer: 7, admin: 1 },
+        { date: "2026-12-25", business: 2, payer: 6, admin: 1 },
+        { date: "2026-12-26", business: 6, payer: 15, admin: 3 },
+        { date: "2026-12-27", business: 4, payer: 12, admin: 2 },
+        { date: "2026-12-28", business: 7, payer: 19, admin: 3 },
+      ],
+      paymentVolumeByDay: [
+        { date: "2026-12-22", amount: 64000, count: 4 },
+        { date: "2026-12-23", amount: 89000, count: 5 },
+        { date: "2026-12-24", amount: 43000, count: 3 },
+        { date: "2026-12-25", amount: 0, count: 0 },
+        { date: "2026-12-26", amount: 102000, count: 6 },
+        { date: "2026-12-27", amount: 74000, count: 4 },
+        { date: "2026-12-28", amount: 128000, count: 8 },
+      ],
+    } : overview.data?.charts;
     const metrics = isDemoSession ? demoMetrics : liveMetrics ? [
       { label: "Business accounts", value: liveMetrics.businessAccounts.value.toLocaleString("en-NG"), change: `${liveMetrics.businessAccounts.thisMonth} joined this month`, icon: "building" },
       { label: "Invoices created", value: liveMetrics.invoicesCreated.value.toLocaleString("en-NG"), change: `${liveMetrics.invoicesCreated.thisMonth} created this month`, icon: "receipt" },
@@ -184,6 +266,8 @@ export default function AdminDashboardPage() {
             </article>
           ))}
         </section>}
+
+        {(!isDemoSession && overviewLoading) ? <EmptyAdminData copy="Loading activity charts…" /> : <AdminCharts charts={charts} />}
 
         <section className="admin-activity">
           <div className="admin-section-heading"><div><p className="admin-eyebrow">PLATFORM PULSE</p><h2>Recent activity</h2></div><span>{isDemoSession ? "Sample activity" : "Live activity"}</span></div>
@@ -325,7 +409,8 @@ export default function AdminDashboardPage() {
     );
   }
 
-  const sectionLabel = sections.find((item) => item.id === section)?.label || "Overview";
+  const activeActivitySection = activitySections.find((item) => item.id === section);
+  const sectionLabel = sections.find((item) => item.id === section)?.label || activeActivitySection?.label || "Overview";
 
   return (
     <div className="admin-console">
@@ -349,6 +434,16 @@ export default function AdminDashboardPage() {
               <AppIcon name={item.icon} size={17} /> {item.label}
             </button>
           ))}
+          <details className="admin-activity-accordion" open={Boolean(activeActivitySection)}>
+            <summary><AppIcon name="bell" size={17} /> Activity logs <span aria-hidden="true">⌄</span></summary>
+            <div className="admin-activity-submenu">
+              {activitySections.map((item) => (
+                <button type="button" className={section === item.id ? "is-active" : ""} key={item.id} onClick={() => changeSection(item.id)}>
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </details>
           <div className="admin-sidebar__footer">
             <span className="admin-status-dot" />
             {isDemoSession ? "Preview account" : "Admin account"}
@@ -372,6 +467,15 @@ export default function AdminDashboardPage() {
           {section === "payments" && renderPayments()}
           {section === "support" && renderSupport()}
           {section === "operations" && renderOperations()}
+          {activeActivitySection && (
+            <section className="admin-data-section">
+              <div className="admin-data-toolbar">
+                <label className="admin-search"><AppIcon name="search" size={16} /><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={`Search ${activeActivitySection.label.toLowerCase()} activity`} aria-label={`Search ${activeActivitySection.label.toLowerCase()} activity`} /></label>
+                <span className="admin-log-retention">1-year retention</span>
+              </div>
+              <AdminActivityLogs category={activeActivitySection.category} apiConfigured={apiConfigured} isDemoSession={isDemoSession} search={search} />
+            </section>
+          )}
 
           {logoutError && <p className="form-error" role="alert">{logoutError}</p>}
         </main>

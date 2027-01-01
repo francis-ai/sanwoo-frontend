@@ -81,9 +81,17 @@ export default function AdminPaymentsTable({ search, statusFilter, apiConfigured
                   <span className={`admin-table-status admin-table-status--${payment.payoutStatus}`}>{payment.payoutStatus.replace("_", " ")}</span>
                   {payment.payoutReference && <small className="admin-payout-reference">Ref: {payment.payoutReference}</small>}
                   {payment.payoutStatus === "failed" && (
-                    <button className="admin-retry-payout" type="button" onClick={() => retryPayout(payment.id)} disabled={retryingId === payment.id}>
-                      {retryingId === payment.id ? "Retrying…" : <><AppIcon name="arrow" size={12} /> Retry</>}
-                    </button>
+                    <details className="admin-row-actions">
+                      <summary aria-label={`More actions for payment ${payment.reference}`} title="More actions">⋮</summary>
+                      <div className="admin-row-actions__menu">
+                        <button type="button" onClick={(event) => {
+                          event.currentTarget.closest("details").open = false;
+                          retryPayout(payment.id);
+                        }} disabled={retryingId === payment.id}>
+                          <AppIcon name="arrow" size={13} /> {retryingId === payment.id ? "Retrying…" : "Retry payout"}
+                        </button>
+                      </div>
+                    </details>
                   )}
                   {payment.payoutMessage && <small className="admin-payout-message">{payment.payoutMessage}</small>}
                 </td>

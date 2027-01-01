@@ -19,6 +19,9 @@ export const adminApi = {
   async payments() {
     return unwrapList(await apiRequest("/admin/payments"), "payments");
   },
+  async activityLogs(category) {
+    return unwrapList(await apiRequest(`/admin/activity-logs?category=${encodeURIComponent(category)}&limit=200`), "activity logs");
+  },
   async retryPayout(paymentId) {
     return unwrapResource(await apiRequest(`/admin/payments/${encodeURIComponent(paymentId)}/retry-payout`, {
       method: "POST",

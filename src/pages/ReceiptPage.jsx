@@ -65,6 +65,8 @@ export default function ReceiptPage() {
 
   useEffect(() => {
     if (sampleInvoice) return undefined;
+    paymentsApi.trackVisit({ page: "receipt", reference: invoiceId })
+      .catch((trackingError) => console.error("Could not record receipt page activity.", trackingError.message));
     let active = true;
     paymentsApi.receipt(invoiceId)
       .then((result) => {

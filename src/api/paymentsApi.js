@@ -19,4 +19,10 @@ export const paymentsApi = {
   async receipt(reference) {
     return unwrapResource(await apiRequest(`/public/receipts/${encodeURIComponent(reference)}`), "payment receipt");
   },
+  async trackVisit(details) {
+    await apiRequest("/public/activity/visit", {
+      method: "POST",
+      body: JSON.stringify(details),
+    });
+  },
 };

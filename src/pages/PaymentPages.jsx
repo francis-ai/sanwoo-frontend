@@ -26,6 +26,8 @@ export function PayInvoicePage() {
 
   useEffect(() => {
     let active = true;
+    paymentsApi.trackVisit({ page: "payment", token })
+      .catch((trackingError) => console.error("Could not record payment page activity.", trackingError.message));
     paymentsApi.invoice(token)
       .then((result) => {
         if (active) setInvoice(result);
