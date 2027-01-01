@@ -46,4 +46,10 @@ export const invoiceApi = {
     });
     return validateInvoice(unwrapResource(result, "invoice"));
   },
+  async sendEmail(invoiceId) {
+    return unwrapResource(await apiRequest(`/invoices/${encodeURIComponent(invoiceId)}/send-email`, {
+      method: "POST",
+      body: JSON.stringify({}),
+    }), "invoice email");
+  },
 };

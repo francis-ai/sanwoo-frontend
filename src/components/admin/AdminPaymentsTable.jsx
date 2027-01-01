@@ -67,8 +67,8 @@ export default function AdminPaymentsTable({ search, statusFilter, apiConfigured
     <>
       {error && <p className="admin-table-error" role="alert">{error}</p>}
       <div className="admin-table-scroll">
-        <table className="admin-table">
-          <thead><tr><th>Reference</th><th>Business / invoice</th><th>Customer</th><th>Amount</th><th>Charge</th><th>Transfer</th><th>Created</th></tr></thead>
+        <table className="admin-table admin-payments-table">
+          <thead><tr><th>Reference</th><th>Business / invoice</th><th>Customer</th><th>Amount</th><th>Charge</th><th>Transfer</th><th>Created</th><th>Actions</th></tr></thead>
           <tbody>
             {visiblePayments.map((payment) => (
               <tr key={payment.id}>
@@ -80,25 +80,31 @@ export default function AdminPaymentsTable({ search, statusFilter, apiConfigured
                 <td>
                   <span className={`admin-table-status admin-table-status--${payment.payoutStatus}`}>{payment.payoutStatus.replace("_", " ")}</span>
                   {payment.payoutReference && <small className="admin-payout-reference">Ref: {payment.payoutReference}</small>}
-                  {payment.payoutStatus === "failed" && (
-                    <details className="admin-row-actions">
-                      <summary aria-label={`More actions for payment ${payment.reference}`} title="More actions">⋮</summary>
-                      <div className="admin-row-actions__menu">
-                        <button type="button" onClick={(event) => {
-                          event.currentTarget.closest("details").open = false;
-                          retryPayout(payment.id);
-                        }} disabled={retryingId === payment.id}>
-                          <AppIcon name="arrow" size={13} /> {retryingId === payment.id ? "Retrying…" : "Retry payout"}
-                        </button>
-                      </div>
-                    </details>
-                  )}
                   {payment.payoutMessage && <small className="admin-payout-message">{payment.payoutMessage}</small>}
                 </td>
                 <td><time>{formatTimestamp(payment.createdAt)}</time></td>
+                <td>
+                  <details className="admin-row-actions">
+                    <summary aria-label={`More actions for payment ${payment.reference}`} title="More actions">⋮</summary>
+                    <div className="admin-row-actions__menu">
+                      <button type="button" onClick={(event) => {
+                        event.currentTarget.closest("details").open = false;
+                        setSelectedPayment(payment);
+                      }}><AppIcon name="receipt" size={13} /> View details</button>
+                      {payment.chargeStatus === "success" && payment.payoutStatus === "failed" && (
+                        <button type="button" disabled={retryingId === payment.id} onClick={(event) => {
+                          event.currentTarget.closest("details").open = false;
+                          retryPayout(payment.id);
+                        }}>
+                          <AppIcon name="arrow" size={13} /> {retryingId === payment.id ? "Retrying…" : "Retry payout"}
+                        </button>
+                      )}
+                    </div>
+                  </details>
+                </td>
               </tr>
             ))}
-            {!visiblePayments.length && <tr><td className="admin-no-results" colSpan="7">No payment records match these filters.</td></tr>}
+            {!visiblePayments.length && <tr><td className="admin-no-results" colSpan="8">No payment records match these filters.</td></tr>}
           </tbody>
         </table>
       </div>
@@ -129,6 +135,8 @@ export default function AdminPaymentsTable({ search, statusFilter, apiConfigured
               <div><dt>Payout reference</dt><dd>{selectedPayment.payoutReference || "—"}</dd></div>
               <div><dt>Payout attempts</dt><dd>{selectedPayment.payoutAttempts ?? 0}</dd></div>
               <div><dt>Payout update</dt><dd>{selectedPayment.payoutMessage || "—"}</dd></div>
+              <div><dt>Business payment email</dt><dd>{formatStatus(selectedPayment.businessEmailStatus || "not started")}</dd></div>
+              <div><dt>Customer receipt email</dt><dd>{formatStatus(selectedPayment.receiptEmailStatus || "not started")}</dd></div>
               <div><dt>Last updated</dt><dd>{formatTimestamp(selectedPayment.updatedAt)}</dd></div>
             </dl>
           </section>

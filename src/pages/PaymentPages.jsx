@@ -72,7 +72,9 @@ export function PayInvoicePage() {
               ))}
             </div>
             {invoice.note && <p className="public-payment-note"><strong>Note from the business</strong>{invoice.note}</p>}
-            <p className="public-payment-email">Receipt will be sent to {invoice.email}</p>
+            <p className="public-payment-email">{invoice.receiptEmailConfigured
+              ? `Receipt will be sent to ${invoice.email} after payment confirmation.`
+              : "Email receipts are not configured. You can save your receipt after payment."}</p>
             {invoice.status === "Paid" ? (
               <p className="public-payment-success" role="status">This invoice has already been paid.</p>
             ) : (
@@ -128,6 +130,8 @@ export function PaymentReturnPage() {
             <h1>Thank you.</h1>
             <p className="public-payment-copy">Your payment has been verified. The business’s payout is {state.payment.payoutStatus === "success" ? "confirmed" : "being processed"}.</p>
             <p className="public-payment-reference">Reference: {state.payment.reference}</p>
+            {state.payment.receiptEmailStatus === "sent" && <p className="public-payment-email" role="status">A receipt was emailed to the address used at checkout.</p>}
+            {["failed", "not_configured"].includes(state.payment.receiptEmailStatus) && <p className="public-payment-email" role="status">We couldn’t email your receipt. You can view and print it below.</p>}
             <Link className="public-payment-receipt-link" to={`/receipt/${encodeURIComponent(state.payment.reference)}`}>View and print receipt</Link>
           </>
         ) : (

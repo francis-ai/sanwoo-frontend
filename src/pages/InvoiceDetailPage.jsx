@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useOutletContext, useParams } from "react-router-dom";
 import { useWorkspaceData } from "../context/useWorkspaceData.js";
+import { invoiceApi } from "../api/invoiceApi.js";
 import AppIcon from "../components/ui/AppIcon.jsx";
 import PageIntro from "../components/ui/PageIntro.jsx";
 import Panel from "../components/ui/Panel.jsx";
@@ -27,6 +28,9 @@ export default function InvoiceDetailPage() {
   const { basePath, localData } = useOutletContext();
   const { invoices, notify } = useWorkspaceData();
   const [copyError, setCopyError] = useState("");
+  const [emailNotice, setEmailNotice] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [emailSending, setEmailSending] = useState(false);
   const invoice = invoices.find((item) => item.id === invoiceId);
   const invoiceItems = invoice?.items?.length
     ? invoice.items
@@ -43,6 +47,24 @@ export default function InvoiceDetailPage() {
       notify("Payment link copied.");
     } catch (error) {
       setCopyError(error.message);
+    }
+  }
+
+  async function emailInvoice() {
+    setEmailError("");
+    setEmailNotice("");
+    if (localData) {
+      setEmailError("Email sharing is not available in the preview workspace.");
+      return;
+    }
+    setEmailSending(true);
+    try {
+      const result = await invoiceApi.sendEmail(invoice.id);
+      setEmailNotice(`Invoice emailed to ${result.sentTo}.`);
+    } catch (error) {
+      setEmailError(error.message);
+    } finally {
+      setEmailSending(false);
     }
   }
 
@@ -97,7 +119,9 @@ export default function InvoiceDetailPage() {
             <p>Share this link with your customer. It expires automatically after two hours.</p>
             <button type="button" className="copy-link" onClick={copyLink} disabled={!invoice.paymentLink}><span>{invoice.paymentLink || "Payment link not available"}</span><AppIcon name="copy" size={16} /></button>
             {copyError && <p className="form-error" role="alert">{copyError}</p>}
-            <div className="payment-link-actions"><button type="button" onClick={() => notify("WhatsApp sharing isn’t connected yet.")}>WhatsApp</button><button type="button" onClick={() => notify("Email sharing isn’t connected yet.")}>Email</button></div>
+            <div className="payment-link-actions"><button type="button" onClick={() => notify("WhatsApp sharing isn’t connected yet.")}>WhatsApp</button><button type="button" onClick={emailInvoice} disabled={emailSending || invoice.status === "Paid"}>{emailSending ? "Sending…" : "Email"}</button></div>
+            {emailNotice && <p className="support-notice" role="status">{emailNotice}</p>}
+            {emailError && <p className="form-error" role="alert">{emailError}</p>}
             <div className="link-expiry"><span className="expiry-dot" /> {localData ? `This sample link is not live. Configured expiry: ${invoice.paymentLinkExpiryHours || 2} hours.` : "Payment link status is supplied by the API."}</div>
           </Panel>
           <Panel title="Timeline" className="timeline-panel">

@@ -7,8 +7,38 @@ export const adminApi = {
   async businesses() {
     return unwrapList(await apiRequest("/admin/businesses"), "businesses");
   },
+  async businessDetails(businessId) {
+    return unwrapResource(await apiRequest(`/admin/businesses/${encodeURIComponent(businessId)}`), "business details");
+  },
+  async updateBusiness(businessId, changes) {
+    return unwrapResource(await apiRequest(`/admin/businesses/${encodeURIComponent(businessId)}`, {
+      method: "PATCH",
+      body: JSON.stringify(changes),
+    }), "business details");
+  },
+  async setBusinessVerification(businessId, verified) {
+    return unwrapResource(await apiRequest(`/admin/businesses/${encodeURIComponent(businessId)}/verification`, {
+      method: "PATCH",
+      body: JSON.stringify({ verified }),
+    }), "business verification");
+  },
+  async setBusinessStatus(businessId, status) {
+    return unwrapResource(await apiRequest(`/admin/businesses/${encodeURIComponent(businessId)}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    }), "business account status");
+  },
   async paymentSettings() {
     return unwrapResource(await apiRequest("/admin/payment-settings"), "payment settings");
+  },
+  async emailStatus() {
+    return unwrapResource(await apiRequest("/admin/email-status"), "email delivery status");
+  },
+  async testEmail() {
+    return unwrapResource(await apiRequest("/admin/email-test", {
+      method: "POST",
+      body: JSON.stringify({}),
+    }), "email test");
   },
   async savePaymentSettings(settings) {
     return unwrapResource(await apiRequest("/admin/payment-settings", {

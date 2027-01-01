@@ -649,6 +649,14 @@
   white-space: nowrap;
 }
 
+.admin-business-table {
+  min-width: 1060px;
+}
+
+.admin-payments-table {
+  min-width: 1050px;
+}
+
 .admin-table th {
   height: 39px;
   padding: 0 14px;
@@ -842,6 +850,44 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+}
+
+.admin-email-delivery {
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid #e5ebe4;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: #fff;
+}
+
+.admin-email-delivery h2 {
+  margin: 0;
+  color: #233f35;
+  font-size: 13px;
+}
+
+.admin-email-delivery p:not(.admin-eyebrow) {
+  max-width: 700px;
+  margin: 7px 0 0;
+  color: #748278;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.admin-email-delivery .admin-email-delivery__success {
+  color: #176345;
+}
+
+.admin-email-delivery .admin-email-delivery__error {
+  color: #a33b37;
+}
+
+.admin-email-delivery > button {
+  flex: 0 0 auto;
 }
 
 .admin-gateway-panel {
@@ -1052,6 +1098,70 @@
 .admin-row-actions__menu button:disabled {
   color: #89968d;
   cursor: not-allowed;
+}
+
+.admin-row-actions__menu button.admin-row-actions__danger {
+  color: #a13e37;
+}
+
+.admin-row-actions__menu button.admin-row-actions__danger:hover {
+  color: #8d302a;
+  background: #fff1ef;
+}
+
+.admin-business-edit-modal {
+  width: min(100%, 560px);
+}
+
+.admin-business-edit-form {
+  margin-top: 20px;
+  display: grid;
+  gap: 12px;
+}
+
+.admin-business-edit-form label {
+  display: grid;
+  gap: 6px;
+  color: #415449;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.admin-business-edit-form input,
+.admin-business-edit-form textarea {
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid #dfe8e1;
+  border-radius: 5px;
+  color: #31483b;
+  background: #fff;
+  font: inherit;
+  font-size: 10px;
+}
+
+.admin-business-edit-form input {
+  height: 38px;
+}
+
+.admin-business-edit-form textarea {
+  resize: vertical;
+}
+
+.admin-business-edit-form input:focus,
+.admin-business-edit-form textarea:focus {
+  border-color: #6da582;
+  outline: 2px solid rgba(109, 165, 130, .2);
+}
+
+.admin-business-edit-form > p {
+  margin: 0;
+  color: #748278;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.admin-business-edit-form .app-button {
+  justify-self: start;
 }
 
 .admin-retry-payout:disabled {
@@ -1503,6 +1613,15 @@
 
   .admin-operations-grid {
     grid-template-columns: 1fr;
+  }
+
+  .admin-email-delivery {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .admin-email-delivery > button {
+    width: 100%;
   }
 
   .admin-support-layout {

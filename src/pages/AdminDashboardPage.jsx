@@ -5,8 +5,10 @@ import { useAuth } from "../context/useAuth.js";
 import AppIcon from "../components/ui/AppIcon.jsx";
 import BrandLogo from "../components/ui/BrandLogo.jsx";
 import AdminPaymentsTable from "../components/admin/AdminPaymentsTable.jsx";
+import AdminBusinessesTable from "../components/admin/AdminBusinessesTable.jsx";
 import AdminActivityLogs from "../components/admin/AdminActivityLogs.jsx";
 import AdminSupportInbox from "../components/admin/AdminSupportInbox.jsx";
+import AdminEmailDelivery from "../components/admin/AdminEmailDelivery.jsx";
 import PaymentGatewaySettings from "../components/admin/PaymentGatewaySettings.jsx";
 import { formatNaira } from "../utils/formatCurrency.js";
 import "./AdminDashboardPage.css";
@@ -132,14 +134,6 @@ function formatActivityTime(value) {
   return date.toLocaleDateString("en-NG", { day: "numeric", month: "short" });
 }
 
-function formatJoinedDate(value) {
-  if (!value) return "—";
-  const date = new Date(value);
-  return Number.isFinite(date.getTime())
-    ? date.toLocaleDateString("en-NG", { day: "2-digit", month: "short", year: "numeric" })
-    : "—";
-}
-
 export default function AdminDashboardPage() {
   const { user, logout, isDemoSession, apiConfigured } = useAuth();
   const navigate = useNavigate();
@@ -149,7 +143,6 @@ export default function AdminDashboardPage() {
   const [statusFilter, setStatusFilter] = useState("All statuses");
   const [selectedDemoPayment, setSelectedDemoPayment] = useState(null);
   const [overview, setOverview] = useState({ data: null, error: "" });
-  const [businesses, setBusinesses] = useState({ data: [], error: "", loaded: false });
   const [gatewaySettings, setGatewaySettings] = useState(null);
 
   useEffect(() => {
@@ -167,14 +160,6 @@ export default function AdminDashboardPage() {
         })
         .catch((error) => {
           if (active) setOverview((current) => ({ ...current, error: error.message }));
-        });
-    } else if (section === "businesses") {
-      adminApi.businesses()
-        .then((data) => {
-          if (active) setBusinesses({ data, error: "", loaded: true });
-        })
-        .catch((error) => {
-          if (active) setBusinesses((current) => ({ ...current, error: error.message, loaded: true }));
         });
     } else if (section === "operations") {
       adminApi.paymentSettings()
@@ -199,15 +184,13 @@ export default function AdminDashboardPage() {
     }
   }
 
-  const businessRecords = isDemoSession ? demoBusinesses : businesses.data;
   const overviewLoading = apiConfigured && !isDemoSession && section === "overview" && !overview.data && !overview.error;
-  const businessesLoading = apiConfigured && !isDemoSession && section === "businesses" && !businesses.loaded;
-  const visibleBusinesses = useMemo(() => businessRecords.filter((business) => {
+  const visibleBusinesses = useMemo(() => demoBusinesses.filter((business) => {
     const matchesSearch = `${business.name} ${business.owner} ${business.email} ${business.location}`.toLowerCase().includes(search.toLowerCase());
-    const businessStatus = business.payoutStatus || business.status;
+    const businessStatus = business.status;
     const matchesStatus = statusFilter === "All statuses" || businessStatus === statusFilter;
     return matchesSearch && matchesStatus;
-  }), [businessRecords, search, statusFilter]);
+  }), [search, statusFilter]);
 
   const visiblePayments = useMemo(() => demoPayments.filter((payment) => {
     const matchesSearch = `${payment.reference} ${payment.business} ${payment.customer} ${payment.amount}`.toLowerCase().includes(search.toLowerCase());
@@ -298,24 +281,20 @@ export default function AdminDashboardPage() {
       <section className="admin-data-section">
         <div className="admin-data-toolbar">
           <label className="admin-search"><AppIcon name="search" size={16} /><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search businesses" aria-label="Search businesses" /></label>
-          <label className="admin-filter-label"><span className="visually-hidden">Filter businesses by payout setup</span><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option>All statuses</option>{isDemoSession ? <><option>Active</option><option>Review</option><option>Suspended</option></> : <><option>Verified</option><option>Not configured</option></>}</select></label>
+          <label className="admin-filter-label"><span className="visually-hidden">Filter businesses by status</span><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option>All statuses</option>{isDemoSession ? <><option>Active</option><option>Review</option><option>Suspended</option></> : <><option>Verified</option><option>Unverified</option><option>Active</option><option>Blocked</option><option>Not configured</option></>}</select></label>
         </div>
-        {!isDemoSession && businessesLoading ? <EmptyAdminData copy="Loading business accounts…" />
-          : !isDemoSession && businesses.error ? <p className="form-error" role="alert">{businesses.error}</p>
-            : !isDemoSession && !apiConfigured ? <EmptyAdminData copy="Connect the admin API to view business accounts." />
-              : <AdminTable headers={isDemoSession ? ["Business", "Owner", "Location", "Status", "Joined"] : ["Business", "Owner", "Contact", "Address", "Payout account", "Joined"]}>
+        {isDemoSession ? <AdminTable headers={["Business", "Owner", "Location", "Status", "Joined"]}>
                 {visibleBusinesses.map((business) => (
                   <tr key={business.id || business.email}>
                     <td><strong>{business.name}</strong><small>{business.email}</small></td>
                     <td>{business.owner}</td>
-                    {!isDemoSession && <td>{business.phone || business.email}</td>}
                     <td>{business.location || "—"}</td>
-                    <td><span className={`admin-table-status admin-table-status--${isDemoSession ? business.status.toLowerCase() : business.payoutStatus === "Verified" ? "success" : "pending"}`}>{isDemoSession ? business.status : business.payoutStatus}</span></td>
-                    <td>{isDemoSession ? business.created : formatJoinedDate(business.joinedAt)}</td>
+                    <td><span className={`admin-table-status admin-table-status--${business.status.toLowerCase()}`}>{business.status}</span></td>
+                    <td>{business.created}</td>
                   </tr>
                 ))}
-                {!visibleBusinesses.length && <tr><td className="admin-no-results" colSpan={isDemoSession ? "5" : "6"}>{businesses.error ? "Could not load business accounts." : "No businesses match your search."}</td></tr>}
-              </AdminTable>}
+                {!visibleBusinesses.length && <tr><td className="admin-no-results" colSpan="5">No businesses match your search.</td></tr>}
+              </AdminTable> : <AdminBusinessesTable search={search} statusFilter={statusFilter} apiConfigured={apiConfigured} />}
       </section>
     );
   }
@@ -377,12 +356,12 @@ export default function AdminDashboardPage() {
       : Boolean(providerSettings?.[activeMode]);
     const services = [
       { name: "Payments provider", detail: "Payment processing and settlement", status: isDemoSession ? "Preview only" : providerConfigured ? `${activeProvider} ${activeMode} mode` : "Configure a provider" },
-      { name: "Email delivery", detail: "Invoice and account notifications", status: "Not configured" },
       { name: "Platform API", detail: "Admin data and business management", status: isDemoSession ? "Preview only" : apiConfigured ? "Connected" : "Not connected" },
     ];
     return (
       <>
         <PaymentGatewaySettings onSettingsChange={setGatewaySettings} />
+        <AdminEmailDelivery apiConfigured={apiConfigured} isDemoSession={isDemoSession} />
         <section className="admin-operations-grid" aria-label="Platform integrations">
           {services.map((service) => (
             <article className="admin-operation-card" key={service.name}>
@@ -391,7 +370,7 @@ export default function AdminDashboardPage() {
               <span className="admin-operation-status">{service.status}</span>
             </article>
           ))}
-          <p className="admin-operations-note">Payment credentials are stored by the backend. Email delivery is not integrated yet; payment transfers remain subject to provider balance and verification.</p>
+          <p className="admin-operations-note">Invoice, payment notification, and receipt emails use the backend SMTP settings above. Payment transfers remain subject to provider balance and verification.</p>
         </section>
       </>
     );

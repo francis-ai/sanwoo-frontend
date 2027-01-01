@@ -73,7 +73,6 @@ export default function WorkspaceLayout({ localData = false }) {
             return (
               <NavLink className={`app-nav__item ${isCurrent ? "is-active" : ""}`} key={item.id} to={to} aria-current={isCurrent ? "page" : undefined}>
                 <AppIcon name={item.icon} size={17} /><span>{item.label}</span>
-                {item.id === "notifications" && <span className="nav-unread" aria-label="2 unread notifications" />}
               </NavLink>
             );
           })}
@@ -116,7 +115,6 @@ export default function WorkspaceLayout({ localData = false }) {
                 <NavLink className={`mobile-more__link ${currentPage === item.id ? "is-active" : ""}`} key={item.id} to={`${basePath}/${item.id}`} onClick={() => setMoreOpenForPath(null)}>
                   <AppIcon name={item.icon} size={17} />
                   <span>{item.label}</span>
-                  {item.id === "notifications" && <span className="mobile-more__unread">2</span>}
                 </NavLink>
               ))}
               {(user || !localData) && (
